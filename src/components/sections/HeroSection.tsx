@@ -59,7 +59,7 @@ export default function HeroSection() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.2 }}
                         >
-                            <h1 className="font-display text-6xl font-black text-ink leading-[1.1] tracking-tight">
+                            <h1 className="font-display text-5xl font-black text-ink leading-[1.1] tracking-tight">
                                 The Smartest Way
                                 <br />
                                 to Trade Crypto

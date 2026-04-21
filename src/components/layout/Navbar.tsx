@@ -38,9 +38,9 @@ export default function Navbar() {
           </div>
         </NavLink>
 
-        {/* Desktop Navigation - HARDCODED */}
+        {/* Desktop Navigation */}
         <ul className="hidden md:flex items-center gap-8 list-none m-0 p-0">
-          {/* HOME Link - Hardcoded */}
+          {/* HOME Link*/}
           <li>
             <NavLink to="/" className="group relative inline-block py-2 text-sm font-medium transition-colors duration-200 focus:outline-none">
               {({ isActive }) => (
@@ -54,12 +54,12 @@ export default function Navbar() {
             </NavLink>
           </li>
 
-          {/* TRADE Link - Hardcoded */}
+          {/* ABOUT Link  */}
           <li>
             <NavLink to="/trade" className="group relative inline-block py-2 text-sm font-medium transition-colors duration-200 focus:outline-none">
               {({ isActive }) => (
                 <span className={`${isActive ? 'text-brand font-bold' : 'text-ink-muted group-hover:text-brand'}`}>
-                  Trade
+                  About
                   <span className={`absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-purple-900 to-blue-600 rounded-full transition-all duration-300 ${
                     isActive ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}></span>
@@ -68,12 +68,12 @@ export default function Navbar() {
             </NavLink>
           </li>
 
-          {/* MARKETS Link - Hardcoded */}
+          {/* CONTACT Link */}
           <li>
             <NavLink to="/markets" className="group relative inline-block py-2 text-sm font-medium transition-colors duration-200 focus:outline-none">
               {({ isActive }) => (
                 <span className={`${isActive ? 'text-brand font-bold' : 'text-ink-muted group-hover:text-brand'}`}>
-                  Markets
+                  Contact
                   <span className={`absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-purple-900 to-blue-600 rounded-full transition-all duration-300 ${
                     isActive ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}></span>
@@ -82,26 +82,12 @@ export default function Navbar() {
             </NavLink>
           </li>
 
-          {/* SECURITY Link - Hardcoded */}
-          <li>
-            <NavLink to="/security" className="group relative inline-block py-2 text-sm font-medium transition-colors duration-200 focus:outline-none">
-              {({ isActive }) => (
-                <span className={`${isActive ? 'text-brand font-bold' : 'text-ink-muted group-hover:text-brand'}`}>
-                  Security
-                  <span className={`absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-purple-900 to-blue-600 rounded-full transition-all duration-300 ${
-                    isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                  }`}></span>
-                </span>
-              )}
-            </NavLink>
-          </li>
-
-          {/* ABOUT Link - Hardcoded */}
+          {/* MARKET Link */}
           <li>
             <NavLink to="/about" className="group relative inline-block py-2 text-sm font-medium transition-colors duration-200 focus:outline-none">
               {({ isActive }) => (
                 <span className={`${isActive ? 'text-brand font-bold' : 'text-ink-muted group-hover:text-brand'}`}>
-                  About
+                  Market
                   <span className={`absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-purple-900 to-blue-600 rounded-full transition-all duration-300 ${
                     isActive ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}></span>

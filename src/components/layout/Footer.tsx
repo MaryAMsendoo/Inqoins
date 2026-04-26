@@ -50,8 +50,8 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-2 flex flex-col gap-6">
             <NavLink to="/" className="no-underline flex items-center gap-2 w-fit">
-              <div className="w-full h-8 flex items-center justify-center">
-                <img src="/logo.png" alt="Inqoins Logo" className="w-full" />
+              <div className="max-w-30 w-28 h-auto flex items-center justify-center">
+                <img src="/logo-dark.jpeg" alt="Inqoins Logo" className='w-full object-contain' />
               </div>
             </NavLink>
 
@@ -59,10 +59,10 @@ export default function Footer() {
               Africa's premier platform for buying, selling, and exchanging Bitcoin and USDT across 6 countries.
             </p>
             {/* Bitgo Badge */}
-          <div className="flex gap-1.5">
-            <Shield size={12} className="text-blue-600" />
-            <span className="text-xs font-medium text-blue-700">BitGo Secure</span>
-          </div>
+            <div className="flex gap-1.5">
+              <Shield size={12} className="text-blue-600" />
+              <span className="text-xs font-medium text-blue-700">BitGo Secure</span>
+            </div>
           </div>
 
           {/* Link Groups */}

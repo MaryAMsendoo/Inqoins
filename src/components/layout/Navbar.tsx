@@ -33,8 +33,8 @@ export default function Navbar() {
 
         {/* Logo */}
         <NavLink to="/" className="flex items-center gap-2 rounded-lg">
-          <div className="w-full h-8 flex items-center justify-center">
-            <img src="/logo.png" alt="Inqoins Logo" className='w-full' />
+          <div className="max-w-30 w-28 h-auto flex items-center justify-center">
+            <img src="/logo-dark.jpeg" alt="Inqoins Logo" className='w-full object-contain' />
           </div>
         </NavLink>
 

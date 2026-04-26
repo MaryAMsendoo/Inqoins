@@ -58,7 +58,7 @@ export default function Login() {
           transition={{ duration: 0.5 }}
         >
           <NavLink to="/">
-            <img src="/logo.png" alt="Inqoins" className="h-10 mx-auto" />
+            <img src="/logo-dark.jpeg" alt="Inqoins" className="h-10 mx-auto" />
           </NavLink>
         </motion.div>
 

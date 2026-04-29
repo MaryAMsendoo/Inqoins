@@ -1,10 +1,9 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import LandingPages from './routes/LandingPagesRoute'
 import LandingPagesRoute from './routes/LandingPagesRoute'
 import { Toaster } from 'sonner'
 import Signup from './pages/SignUp'
 import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
+import DashboardRoute from './routes/DashboardRoute'
 
 function App() {
   return (
@@ -21,7 +20,8 @@ function App() {
         <Route path="/*" element={<LandingPagesRoute />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/*" element={<DashboardRoute />} />
+        
       </Routes>
     </BrowserRouter>
     </>

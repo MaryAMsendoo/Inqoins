@@ -118,21 +118,279 @@ export const stats: Stat[] = [
   { value: '99.9%', label: 'Uptime' },
 ]
 
+// DASHBOARD MOCK DATA
+export const userProfile = {
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  avatar: 'JD',
+  country: 'Nigeria',
+  kycStatus: 'verified',
+  accountType: 'Business',
+  memberSince: '2023-01-15',
+  lastLogin: '2026-04-29T10:30:00Z'
+}
+
+export const walletBalances = [
+  {
+    symbol: 'BTC',
+    name: 'Bitcoin',
+    available: 0.024,
+    locked: 0.001,
+    value: 4018777,
+    change24h: 2.4,
+    icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png'
+  },
+  {
+    symbol: 'USDT',
+    name: 'Tether',
+    available: 1200,
+    locked: 50,
+    value: 1902000,
+    change24h: 0.1,
+    icon: 'https://assets.coingecko.com/coins/images/325/small/Tether.png'
+  },
+  {
+    symbol: 'ETH',
+    name: 'Ethereum',
+    available: 0.5,
+    locked: 0.1,
+    value: 114988,
+    change24h: 1.2,
+    icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png'
+  },
+  {
+    symbol: 'NGN',
+    name: 'Naira',
+    available: 6712340,
+    locked: 0,
+    value: 6712340,
+    change24h: 0.5,
+    icon: '₦'
+  }
+]
+
+export const recentTransactions = [
+  {
+    id: 'tx_001',
+    type: 'buy',
+    asset: 'BTC',
+    amount: 0.003,
+    value: 502360,
+    currency: 'NGN',
+    status: 'completed',
+    date: '2026-04-29T11:02:00Z',
+    fee: 0,
+    paymentMethod: 'Bank Transfer'
+  },
+  {
+    id: 'tx_002',
+    type: 'sell',
+    asset: 'USDT',
+    amount: 650,
+    value: 1030660,
+    currency: 'NGN',
+    status: 'completed',
+    date: '2026-04-28T17:34:00Z',
+    fee: 0,
+    paymentMethod: 'Mobile Money'
+  },
+  {
+    id: 'tx_003',
+    type: 'swap',
+    asset: 'ETH → USDT',
+    amount: 0.15,
+    value: 347,
+    currency: 'USD',
+    status: 'pending',
+    date: '2026-04-28T14:17:00Z',
+    fee: 0,
+    paymentMethod: 'Wallet'
+  },
+  {
+    id: 'tx_004',
+    type: 'buy',
+    asset: 'BTC',
+    amount: 0.001,
+    value: 167453,
+    currency: 'NGN',
+    status: 'completed',
+    date: '2026-04-27T10:41:00Z',
+    fee: 0,
+    paymentMethod: 'Card'
+  },
+  {
+    id: 'tx_005',
+    type: 'deposit',
+    asset: 'NGN',
+    amount: 500000,
+    value: 500000,
+    currency: 'NGN',
+    status: 'completed',
+    date: '2026-04-26T09:15:00Z',
+    fee: 0,
+    paymentMethod: 'Bank Transfer'
+  }
+]
+
+export const marketData = [
+  {
+    symbol: 'BTC',
+    name: 'Bitcoin',
+    price: 167453200,
+    change24h: 2.4,
+    volume24h: 1250000000,
+    marketCap: 3250000000000,
+    icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png'
+  },
+  {
+    symbol: 'ETH',
+    name: 'Ethereum',
+    price: 229977,
+    change24h: 1.2,
+    volume24h: 850000000,
+    marketCap: 27500000000,
+    icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png'
+  },
+  {
+    symbol: 'USDT',
+    name: 'Tether',
+    price: 1588,
+    change24h: 0.1,
+    volume24h: 50000000000,
+    marketCap: 120000000000,
+    icon: 'https://assets.coingecko.com/coins/images/325/small/Tether.png'
+  },
+  {
+    symbol: 'BNB',
+    name: 'Binance Coin',
+    price: 621,
+    change24h: 0.2,
+    volume24h: 150000000,
+    marketCap: 90000000000,
+    icon: 'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png'
+  }
+]
+
+export const paymentMethods = [
+  {
+    id: 'bank',
+    name: 'Bank Transfer',
+    description: 'Direct bank transfer with instant settlement',
+    icon: 'Building2',
+    supported: true,
+    fee: 0,
+    limits: { min: 1000, max: 5000000 }
+  },
+  {
+    id: 'momo',
+    name: 'Mobile Money',
+    description: 'MTN Mobile Money, Airtel Money, and more',
+    icon: 'Smartphone',
+    supported: true,
+    fee: 0,
+    limits: { min: 100, max: 1000000 }
+  },
+  {
+    id: 'card',
+    name: 'Debit/Credit Card',
+    description: 'Visa, Mastercard, and Verve cards',
+    icon: 'CreditCard',
+    supported: true,
+    fee: 1.5,
+    limits: { min: 1000, max: 200000 }
+  }
+]
+
+export const tradeLimits = {
+  daily: 10000000,
+  monthly: 50000000,
+  usedToday: 2500000,
+  usedMonth: 15000000
+}
+
+export const notifications = [
+  {
+    id: 'notif_001',
+    type: 'trade',
+    title: 'Trade Completed',
+    message: 'Your BTC purchase of ₦502,360 has been completed',
+    read: false,
+    date: '2026-04-29T11:02:00Z'
+  },
+  {
+    id: 'notif_002',
+    type: 'security',
+    title: 'New Login Detected',
+    message: 'New login from Lagos, Nigeria',
+    read: false,
+    date: '2026-04-29T10:30:00Z'
+  },
+  {
+    id: 'notif_003',
+    type: 'system',
+    title: 'Maintenance Notice',
+    message: 'Scheduled maintenance on April 30th, 2-4 AM WAT',
+    read: true,
+    date: '2026-04-28T14:00:00Z'
+  }
+]
+
 // ADDITIONAL CONSTANTS (Not in types)
 export const BTC_NGN_RATE = 167453200
 export const BTC_USD_RATE = 105320
 export const USDT_NGN_RATE = 1588.40
-
-// Payment methods configuration
-export const paymentMethods = [
-  { id: 'bank', name: 'Bank Transfer', icon: 'Banknote', countries: ['NG', 'GH', 'BW', 'TG', 'BJ', 'SL'] },
-  { id: 'momo', name: 'Mobile Money', icon: 'Smartphone', countries: ['NG', 'GH', 'TG', 'BJ'] },
-  { id: 'card', name: 'Card Payment', icon: 'CreditCard', countries: ['NG', 'GH', 'BW'] },
-]
 
 // Exchange rate configuration
 export const exchangeRates = {
   NGN: { BTC: 167453200, USDT: 1588.40 },
   GHS: { BTC: 1764300, USDT: 16.73 },
   USD: { BTC: 105320, USDT: 1.00 },
+}
+
+export const CRYPTO_OPTIONS = [
+  {
+    symbol: 'BTC',
+    name: 'Bitcoin',
+    logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    price_ngn: 167453200,
+    price_ghs: 1764300,
+    price_bwp: 1432100,
+    price_xof: 98450000,
+    price_sll: 2340000000,
+    change: 2.4,
+  },
+  {
+    symbol: 'USDT',
+    name: 'Tether',
+    logo: 'https://assets.coingecko.com/coins/images/325/small/Tether.png',
+    price_ngn: 1588,
+    price_ghs: 16.73,
+    price_bwp: 13.6,
+    price_xof: 932,
+    price_sll: 22200,
+    change: 0.1,
+  },
+]
+
+export const CURRENCY_OPTIONS = [
+  { code: 'NGN', name: 'Nigerian Naira', symbol: '₦', flag: 'https://flagcdn.com/w20/ng.png', priceKey: 'price_ngn' },
+  { code: 'GHS', name: 'Ghana Cedi', symbol: 'GH₵', flag: 'https://flagcdn.com/w20/gh.png', priceKey: 'price_ghs' },
+  { code: 'BWP', name: 'Botswana Pula', symbol: 'P', flag: 'https://flagcdn.com/w20/bw.png', priceKey: 'price_bwp' },
+  { code: 'XOF', name: 'CFA Franc', symbol: 'CFA', flag: 'https://flagcdn.com/w20/tg.png', priceKey: 'price_xof' },
+  { code: 'SLL', name: 'Sierra Leonean Leone', symbol: 'Le', flag: 'https://flagcdn.com/w20/sl.png', priceKey: 'price_sll' },
+]
+
+export const SWAP_RATES = {
+  'BTC-USDT': 105320,
+  'USDT-BTC': 0.0000095,
+}
+
+export const MOCK_BALANCES = {
+  BTC: 0.00452,
+  USDT: 245.50,
+  NGN: 150000,
+  GHS: 2500,
+  BWP: 1800,
+  XOF: 85000,
+  SLL: 500000,
 }

@@ -1,239 +1,420 @@
-import { useState, useMemo } from 'react'
-import { ArrowUpRight, BarChart3, CreditCard, ShieldCheck, Sparkles, Wallet, TrendingUp, TrendingDown, Activity, DollarSign, Users, Target } from 'lucide-react'
-import { useDashboard } from '@/hooks/dashboard'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { 
+  ArrowUpRight, 
+  ArrowDownLeft, 
+  ArrowLeftRight,
+  TrendingUp,
+  TrendingDown,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  ChevronRight,
+  Bell,
+  Copy,
+  CheckCircle,
+} from 'lucide-react'
+import { NavLink } from 'react-router-dom'
+import { CRYPTO_OPTIONS, CURRENCY_OPTIONS, MOCK_WALLET, MOCK_FIAT_BALANCES } from '@/data/mock'
 
-const quickActions = [
-  { label: 'Buy Crypto', icon: CreditCard, color: 'bg-brand/10 text-brand', action: 'trade' },
-  { label: 'Sell Crypto', icon: ArrowUpRight, color: 'bg-down/10 text-down', action: 'trade' },
-  { label: 'Swap Assets', icon: Sparkles, color: 'bg-brand/10 text-brand', action: 'trade' },
-  { label: 'Invoice', icon: Wallet, color: 'bg-brand/10 text-brand', action: 'wallet' },
+const recentTransactions = [
+  {
+    id: '1',
+    type: 'buy',
+    asset: 'BTC',
+    logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    amount: '0.00298',
+    value: '₦50,000',
+    status: 'completed',
+    date: 'Today, 10:24 AM',
+  },
+  {
+    id: '2',
+    type: 'sell',
+    asset: 'USDT',
+    logo: 'https://assets.coingecko.com/coins/images/325/small/Tether.png',
+    amount: '100',
+    value: '₦158,800',
+    status: 'completed',
+    date: 'Yesterday, 3:45 PM',
+  },
+  {
+    id: '3',
+    type: 'swap',
+    asset: 'BTC → USDT',
+    logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    amount: '0.001',
+    value: '$105.32',
+    status: 'completed',
+    date: 'Apr 27, 9:10 AM',
+  },
+  {
+    id: '4',
+    type: 'buy',
+    asset: 'USDT',
+    logo: 'https://assets.coingecko.com/coins/images/325/small/Tether.png',
+    amount: '200',
+    value: '₦317,600',
+    status: 'pending',
+    date: 'Apr 26, 2:30 PM',
+  },
 ]
 
+const quickActions = [
+  { label: 'Buy', icon: ArrowDownLeft, href: '/dashboard/trade', color: 'text-up', bg: 'bg-up-light' },
+  { label: 'Sell', icon: ArrowUpRight, href: '/dashboard/trade', color: 'text-down', bg: 'bg-down-light' },
+  { label: 'Swap', icon: ArrowLeftRight, href: '/dashboard/trade', color: 'text-brand', bg: 'bg-brand-light' },
+]
+
+const statusStyles: Record<string, string> = {
+  completed: 'text-up bg-up-light',
+  pending: 'text-warning bg-warning-light',
+  failed: 'text-down bg-down-light',
+  processing: 'text-brand bg-brand-light',
+}
+
+const typeIcon: Record<string, React.ReactNode> = {
+  buy: <ArrowDownLeft size={14} />,
+  sell: <ArrowUpRight size={14} />,
+  swap: <ArrowLeftRight size={14} />,
+}
+
+const typeColor: Record<string, string> = {
+  buy: 'text-up bg-up-light',
+  sell: 'text-down bg-down-light',
+  swap: 'text-brand bg-brand-light',
+}
+
 export default function OverviewPage() {
-  const navigate = useNavigate()
-  const { balances, transactions, markets, isLoading, markNotificationRead } = useDashboard()
-  const [selectedPeriod, setSelectedPeriod] = useState<'24h' | '7d' | '30d'>('24h')
+  const [hideBalance, setHideBalance] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const selectedCurrency = CURRENCY_OPTIONS[0]
+  const fiatBalance = MOCK_FIAT_BALANCES[selectedCurrency.code]
 
-  const totalBalance = useMemo(() => {
-    return balances.reduce((sum, balance) => sum + balance.value, 0)
-  }, [balances])
+  const btcPrice = CRYPTO_OPTIONS[0].price_ngn
+  const usdtPrice = CRYPTO_OPTIONS[1].price_ngn
 
-  const recentActivity = useMemo(() => {
-    return transactions.slice(0, 3).map(tx => ({
-      title: `${tx.type.charAt(0).toUpperCase() + tx.type.slice(1)} ${tx.asset}`,
-      amount: `${tx.currency === 'NGN' ? '₦' : '$'}${tx.value.toLocaleString()}`,
-      status: tx.status,
-      date: new Date(tx.date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    }))
-  }, [transactions])
+  const btcValue = MOCK_WALLET.BTC * btcPrice
+  const usdtValue = MOCK_WALLET.USDT * usdtPrice
+  const totalValue = btcValue + usdtValue + fiatBalance
 
-  const handleQuickAction = (action: string) => {
-    if (action === 'trade') {
-      navigate('/dashboard/trade')
-    } else if (action === 'wallet') {
-      navigate('/dashboard/wallet')
-    }
+  const walletAddress = 'bc1qxy2kgdygjrsqtzq2n0yrf249'
+
+  const copyAddress = async () => {
+    await navigator.clipboard.writeText(walletAddress)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
-  const stats = [
-    {
-      label: 'Total Balance',
-      value: `₦${totalBalance.toLocaleString()}`,
-      change: '+2.4%',
-      trend: 'up' as const,
-      icon: Wallet
-    },
-    {
-      label: 'Trading Volume',
-      value: '₦3.2M',
-      change: '+15.3%',
-      trend: 'up' as const,
-      icon: Activity
-    },
-    {
-      label: 'Active Users',
-      value: '82%',
-      change: '+5.2%',
-      trend: 'up' as const,
-      icon: Users
-    },
-    {
-      label: 'Success Rate',
-      value: '99.9%',
-      change: '+0.1%',
-      trend: 'up' as const,
-      icon: Target
-    }
-  ]
-
   return (
-    <div className="p-6 lg:p-8 space-y-6">
-      <section className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold uppercase tracking-[0.3em] text-brand">Dashboard</span>
-            <h1 className="text-3xl font-bold text-ink">Welcome back, John</h1>
-            <p className="text-sm text-ink-muted max-w-2xl">
-              Trade, swap and manage your crypto funds with instant local settlement and business-grade workflows.
-            </p>
-          </div>
+    <div className="p-6 max-w-6xl mx-auto">
 
-          {/* Stats Grid */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => {
-              const Icon = stat.icon
-              return (
-                <div key={stat.label} className="rounded-3xl border border-line bg-card p-5 hover:shadow-sm transition-shadow">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs uppercase tracking-[0.3em] text-ink-faint">{stat.label}</span>
-                    <Icon size={18} className="text-brand" />
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <p className="text-sm text-ink-muted">Good morning,</p>
+          <h1 className="font-display text-2xl font-black text-ink">John Doe 👋</h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-up-light border border-up rounded-full px-3 py-1.5">
+            <ShieldCheck size={13} className="text-up" />
+            <span className="text-xs font-bold text-up">KYC Verified</span>
+          </div>
+          
+        </div>
+      </div>
+
+      {/* Main grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        {/* Left — main content */}
+        <div className="lg:col-span-2 flex flex-col gap-6">
+
+          {/* Portfolio card */}
+          <div
+            className="rounded-2xl p-6 flex flex-col gap-6 relative overflow-hidden"
+            style={{
+              background: 'linear-gradient(135deg, #1e3a8a 0%, #2563EB 60%, #6366F1 100%)',
+            }}
+          >
+            {/* Background decoration */}
+            <div
+              className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10"
+              style={{ background: '#ffffff', filter: 'blur(60px)', transform: 'translate(30%, -30%)' }}
+            />
+
+            {/* Top row */}
+            <div className="flex items-start justify-between relative z-10">
+              <div>
+                <p className="text-sm font-medium text-white/70">Total Portfolio Value</p>
+                <div className="flex items-center gap-3 mt-1">
+                  {hideBalance ? (
+                    <p className="font-display text-3xl font-black text-white tracking-tight">
+                      ••••••••
+                    </p>
+                  ) : (
+                    <p className="font-display text-3xl font-black text-white tracking-tight">
+                      {selectedCurrency.symbol}{totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    </p>
+                  )}
+                  <button
+                    onClick={() => setHideBalance(!hideBalance)}
+                    className="text-white/60 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {hideBalance ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <TrendingUp size={13} className="text-white/70" />
+                  <span className="text-xs font-semibold text-white/70">
+                    +2.4% today
+                  </span>
+                </div>
+              </div>
+
+              {/* Wallet address */}
+              <button
+                onClick={copyAddress}
+                className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-2 transition-colors cursor-pointer"
+              >
+                {copied
+                  ? <CheckCircle size={13} className="text-white" />
+                  : <Copy size={13} className="text-white/70" />
+                }
+                <span className="text-xs font-mono text-white/80">
+                  {walletAddress.slice(0, 12)}...
+                </span>
+              </button>
+            </div>
+
+            {/* Asset breakdown */}
+            <div className="grid grid-cols-3 gap-3 relative z-10">
+              {[
+                {
+                  label: 'Bitcoin',
+                  symbol: 'BTC',
+                  logo: CRYPTO_OPTIONS[0].logo,
+                  amount: MOCK_WALLET.BTC,
+                  value: btcValue,
+                  change: CRYPTO_OPTIONS[0].change,
+                },
+                {
+                  label: 'Tether',
+                  symbol: 'USDT',
+                  logo: CRYPTO_OPTIONS[1].logo,
+                  amount: MOCK_WALLET.USDT,
+                  value: usdtValue,
+                  change: CRYPTO_OPTIONS[1].change,
+                },
+                {
+                  label: selectedCurrency.name,
+                  symbol: selectedCurrency.code,
+                  logo: selectedCurrency.flag,
+                  amount: fiatBalance,
+                  value: fiatBalance,
+                  change: 0,
+                  isFiat: true,
+                },
+              ].map((asset) => (
+                <div
+                  key={asset.symbol}
+                  className="bg-white/10 border border-white/15 rounded-xl px-3 py-3"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    {asset.isFiat ? (
+                      <span className="text-base">{asset.logo}</span>
+                    ) : (
+                      <img src={asset.logo} alt={asset.symbol} className="w-5 h-5 rounded-full" />
+                    )}
+                    <span className="text-xs font-bold text-white/80">{asset.symbol}</span>
                   </div>
-                  <p className="text-3xl font-bold text-ink mb-2">{stat.value}</p>
-                  <div className={`flex items-center gap-1 text-sm ${stat.trend === 'up' ? 'text-up' : 'text-down'}`}>
-                    {stat.trend === 'up' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-                    <span>{stat.change}</span>
+                  <p className="font-display text-base font-black text-white">
+                    {hideBalance ? '••••' : asset.isFiat
+                      ? `${selectedCurrency.symbol}${asset.amount.toLocaleString()}`
+                      : `${asset.amount} ${asset.symbol}`
+                    }
+                  </p>
+                  <div className={`flex items-center gap-1 mt-1 text-xs font-semibold
+                    ${asset.change >= 0 ? 'text-white/70' : 'text-red-300'}`}
+                  >
+                    {asset.change > 0
+                      ? <TrendingUp size={10} />
+                      : asset.change < 0
+                      ? <TrendingDown size={10} />
+                      : null
+                    }
+                    {asset.change !== 0 && `${asset.change > 0 ? '+' : ''}${asset.change}%`}
                   </div>
                 </div>
-              )
-            })}
-          </div>
-        </div>
+              ))}
+            </div>
 
-        {/* API Section */}
-        <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm uppercase tracking-[0.3em] text-ink-faint">Business API</p>
-              <h2 className="mt-3 text-2xl font-bold text-ink">Crypto payments for teams</h2>
-            </div>
-            <div className="rounded-3xl bg-brand-light p-3 text-brand">
-              <Sparkles size={20} />
-            </div>
-          </div>
-          <p className="text-sm text-ink-muted">
-            Integrate a merchant-grade stablecoin and payment API in minutes, with instant settlement for sales, invoices, and OTC trades.
-          </p>
-          <div className="grid gap-3">
-            <div className="rounded-2xl bg-page p-4">
-              <p className="text-sm text-ink-faint">API uptime</p>
-              <p className="mt-2 text-lg font-semibold text-ink">99.9%</p>
-            </div>
-            <div className="rounded-2xl bg-page p-4">
-              <p className="text-sm text-ink-faint">Transaction speed</p>
-              <p className="mt-2 text-lg font-semibold text-ink">Instants</p>
+            {/* Quick actions */}
+            <div className="flex items-center gap-3 relative z-10">
+              {quickActions.map(({ label, icon: Icon, href }) => (
+                <NavLink
+                  key={label}
+                  to={href}
+                  className="no-underline flex-1 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-bold py-3 rounded-xl transition-colors"
+                >
+                  <Icon size={15} />
+                  {label}
+                </NavLink>
+              ))}
             </div>
           </div>
-          <button className="w-full rounded-2xl bg-brand text-white py-3 text-sm font-semibold hover:bg-brand-hover transition-colors">
-            View API Docs
-          </button>
-        </div>
-      </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1fr_0.9fr]">
-        {/* Quick Actions */}
-        <div className="space-y-5 rounded-3xl border border-line bg-card p-6">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-ink">Quick actions</h2>
-              <p className="text-sm text-ink-muted">Move funds faster with the tools you use most.</p>
+          {/* Recent Transactions */}
+          <div className="bg-card border border-line rounded-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+              <p className="text-sm font-bold text-ink">Recent Transactions</p>
+              <NavLink
+                to="/dashboard/history"
+                className="no-underline flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-hover transition-colors"
+              >
+                View All <ChevronRight size={13} />
+              </NavLink>
             </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {quickActions.map((action) => {
-              const Icon = action.icon
-              return (
-                <button
-                  key={action.label}
-                  onClick={() => handleQuickAction(action.action)}
-                  className={`rounded-3xl border border-line bg-page p-4 text-left transition hover:border-brand/30 hover:shadow-sm ${action.color}`}
+
+            <div className="flex flex-col">
+              {recentTransactions.map((tx, i) => (
+                <div
+                  key={tx.id}
+                  className={`flex items-center justify-between px-5 py-4 hover:bg-card-alt transition-colors
+                    ${i < recentTransactions.length - 1 ? 'border-b border-line' : ''}`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="rounded-2xl bg-white/90 p-2 shadow-sm">
-                      <Icon size={18} />
+                    {/* Type icon */}
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${typeColor[tx.type]}`}>
+                      {typeIcon[tx.type]}
                     </div>
-                    <span className="font-semibold text-ink">{action.label}</span>
+                    {/* Asset logo */}
+                    <img src={tx.logo} alt={tx.asset} className="w-7 h-7 rounded-full" />
+                    <div>
+                      <p className="text-sm font-bold text-ink capitalize">
+                        {tx.type} {tx.asset}
+                      </p>
+                      <p className="text-xs text-ink-faint">{tx.date}</p>
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm text-ink-faint">Fast, secure payments and swaps across supported markets.</p>
-                </button>
-              )
-            })}
+
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-ink">{tx.amount}</p>
+                      <p className="text-xs text-ink-muted">{tx.value}</p>
+                    </div>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[tx.status]}`}>
+                      {tx.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+
         </div>
 
-        {/* Market Watch */}
-        <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-ink">Market watch</h2>
-              <p className="text-sm text-ink-muted">Live pricing for top African crypto markets.</p>
+        {/* Right sidebar */}
+        <div className="flex flex-col gap-5">
+
+          {/* Market prices */}
+          <div className="bg-card border border-line rounded-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+              <p className="text-sm font-bold text-ink">Market</p>
+              <span className="flex items-center gap-1.5 text-xs text-ink-muted">
+                <span className="w-1.5 h-1.5 rounded-full bg-up animate-pulse" />
+                Live
+              </span>
             </div>
-            <select
-              value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value as any)}
-              className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand border-none outline-none"
-            >
-              <option value="24h">24H</option>
-              <option value="7d">7D</option>
-              <option value="30d">30D</option>
-            </select>
-          </div>
-          <div className="grid gap-3">
-            {markets.slice(0, 4).map((coin) => (
-              <div key={coin.symbol} className="rounded-3xl border border-line bg-page p-4 flex items-center justify-between gap-4 hover:border-brand/30 transition-colors">
-                <div className="flex items-center gap-3">
-                  <img src={coin.icon} alt={coin.symbol} className="w-8 h-8 rounded-full" />
-                  <div>
-                    <div className="text-sm font-semibold text-ink">{coin.name}</div>
-                    <div className="text-xs text-ink-muted">{coin.symbol}</div>
+
+            <div className="flex flex-col">
+              {CRYPTO_OPTIONS.map((crypto, i) => (
+                <div
+                  key={crypto.symbol}
+                  className={`flex items-center justify-between px-5 py-4 hover:bg-card-alt transition-colors
+                    ${i < CRYPTO_OPTIONS.length - 1 ? 'border-b border-line' : ''}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <img src={crypto.logo} alt={crypto.symbol} className="w-8 h-8 rounded-full" />
+                    <div>
+                      <p className="text-sm font-bold text-ink">{crypto.symbol}</p>
+                      <p className="text-xs text-ink-faint">{crypto.name}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-ink">
+                      ₦{crypto.price_ngn.toLocaleString()}
+                    </p>
+                    <div className={`flex items-center justify-end gap-1 text-xs font-semibold
+                      ${crypto.change >= 0 ? 'text-up' : 'text-down'}`}
+                    >
+                      {crypto.change >= 0
+                        ? <TrendingUp size={11} />
+                        : <TrendingDown size={11} />
+                      }
+                      {crypto.change >= 0 ? '+' : ''}{crypto.change}%
+                    </div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-base font-bold text-ink">₦{coin.price.toLocaleString()}</p>
-                  <p className={`text-xs font-semibold ${coin.change24h >= 0 ? 'text-up' : 'text-down'}`}>
-                    {coin.change24h >= 0 ? '+' : ''}{coin.change24h.toFixed(1)}%
-                  </p>
+              ))}
+            </div>
+
+            <div className="px-5 py-3 border-t border-line">
+              <NavLink
+                to="/dashboard/trade"
+                className="no-underline w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold py-3 rounded-xl transition-colors"
+              >
+                Trade Now
+                <ArrowUpRight size={15} />
+              </NavLink>
+            </div>
+          </div>
+
+          {/* Security status */}
+          <div className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-4">
+            <p className="text-sm font-bold text-ink">Account Security</p>
+
+            {[
+              { label: 'KYC Verification', done: true },
+              { label: 'Email Verified', done: true },
+              { label: 'Phone Verified', done: true },
+              { label: '2FA Enabled', done: false },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center
+                    ${item.done ? 'bg-up-light' : 'bg-card-alt border border-line'}`}
+                  >
+                    {item.done && <CheckCircle size={12} className="text-up" />}
+                  </div>
+                  <span className="text-sm text-ink-muted">{item.label}</span>
                 </div>
+                {!item.done && (
+                  <NavLink
+                    to="/dashboard/settings"
+                    className="no-underline text-xs font-bold text-brand hover:text-brand-hover"
+                  >
+                    Enable
+                  </NavLink>
+                )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Recent Activity */}
-      <section className="rounded-3xl border border-line bg-card p-6">
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-line">
-          <div>
-            <h2 className="text-xl font-bold text-ink">Recent activity</h2>
-            <p className="text-sm text-ink-muted">Track your latest crypto transactions in one view.</p>
-          </div>
-          <button
-            onClick={() => navigate('/dashboard/history')}
-            className="rounded-3xl border border-line px-4 py-2 text-sm text-ink transition hover:bg-page"
-          >
-            View all
-          </button>
-        </div>
-        <div className="mt-5 grid gap-3">
-          {recentActivity.map((item, index) => (
-            <div key={index} className="rounded-3xl border border-line bg-page p-4 flex items-center justify-between gap-4 hover:border-brand/30 transition-colors">
-              <div>
-                <p className="font-semibold text-ink">{item.title}</p>
-                <p className="text-sm text-ink-muted">{item.date}</p>
+            <div className="mt-1 bg-card-alt rounded-xl px-4 py-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-ink-muted">Security Score</span>
+                <span className="text-xs font-bold text-warning">75%</span>
               </div>
-              <div className="text-right">
-                <p className="font-semibold text-ink">{item.amount}</p>
-                <p className={`text-sm ${item.status === 'completed' ? 'text-up' : 'text-down'}`}>{item.status}</p>
+              <div className="w-full h-1.5 bg-line rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-warning transition-all"
+                  style={{ width: '75%' }}
+                />
               </div>
             </div>
-          ))}
+          </div>
+
         </div>
-      </section>
+      </div>
     </div>
   )
-}
+} 

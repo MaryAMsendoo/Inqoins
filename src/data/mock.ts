@@ -3,7 +3,9 @@ import {
   Country, 
   Feature, 
   Stat, 
-  NavLink 
+  NavLink,
+  CryptoWalletBalance,
+
 } from '@/types'
 
 // NAVIGATION LINKS
@@ -388,6 +390,54 @@ export const SWAP_RATES = {
 export const MOCK_BALANCES = {
   BTC: 0.00452,
   USDT: 245.50,
+  NGN: 150000,
+  GHS: 2500,
+  BWP: 1800,
+  XOF: 85000,
+  SLL: 500000,
+}
+
+export const PAYMENT_INSTRUCTIONS = {
+  NGN: {
+    bankName: 'Guaranty Trust Bank',
+    accountNumber: '0123456789',
+    accountName: 'Inqoins Limited',
+  },
+  GHS: {
+    bankName: 'Ecobank Ghana',
+    accountNumber: '1234567890',
+    accountName: 'Inqoins Ghana Limited',
+  },
+  BWP: {
+    bankName: 'First National Bank Botswana',
+    accountNumber: '2345678901',
+    accountName: 'Inqoins Botswana',
+  },
+  XOF: {
+    bankName: 'Ecobank Togo',
+    accountNumber: '3456789012',
+    accountName: 'Inqoins West Africa',
+  },
+  SLL: {
+    bankName: 'Rokel Commercial Bank',
+    accountNumber: '4567890123',
+    accountName: 'Inqoins Sierra Leone',
+  },
+}
+
+export const MOBILE_MONEY_OPTIONS: Record<string, string[]> = {
+  GHS: ['MTN MoMo', 'Vodafone Cash', 'AirtelTigo Money'],
+  BWP: ['Orange Money', 'Mascom MyZaka'],
+  XOF: ['Flooz', 'T-Money', 'Wave'],
+  SLL: ['Africell Money', 'Orange Money'],
+}
+
+export const MOCK_WALLET: CryptoWalletBalance = {
+  BTC: 0.00452,
+  USDT: 245.50, 
+}
+
+export const MOCK_FIAT_BALANCES: Record<string, number> = {
   NGN: 150000,
   GHS: 2500,
   BWP: 1800,

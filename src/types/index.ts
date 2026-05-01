@@ -1,3 +1,6 @@
+
+// Landing Page Types 
+
 export interface CryptoPrice {
   id: string
   name: string
@@ -32,52 +35,107 @@ export interface NavLink {
   href: string
 }
 
-// DASHBOARD TYPES
+// Enums / Union Types 
+
+export type TradeSide = 'Buy' | 'Sell' | 'Swap'
+export type TradeType = 'buy' | 'sell' | 'swap' | 'deposit' | 'withdrawal'
+export type TransactionStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
+export type PaymentMethodType = 'bank_transfer' | 'mobile_money' | 'ussd' | 'card'
+export type KycStatus = 'pending' | 'verified' | 'rejected'
+export type NotificationType = 'trade' | 'security' | 'system' | 'promotion'
+
+// User 
+
 export interface UserProfile {
   name: string
   email: string
   avatar: string
   country: string
-  kycStatus: 'pending' | 'verified' | 'rejected'
+  kycStatus: KycStatus
   accountType: string
   memberSince: string
   lastLogin: string
 }
 
-export interface WalletBalance {
+// Wallet 
+
+export interface CryptoWalletBalance {
+  BTC: number
+  USDT: number
+}
+
+export interface WalletAsset {
   symbol: string
   name: string
   available: number
   locked: number
-  value: number
+  valueInFiat: number
   change24h: number
-  icon: string
+  logo: string
 }
+
+// Transactions 
 
 export interface Transaction {
   id: string
-  type: 'buy' | 'sell' | 'swap' | 'deposit' | 'withdrawal'
+  type: TradeType
   asset: string
   amount: number
   value: number
   currency: string
-  status: 'pending' | 'completed' | 'failed' | 'cancelled'
-  date: string
+  fiatSymbol: string
+  rate: number
+  status: TransactionStatus
+  paymentMethod: PaymentMethodType
+  paymentReference?: string
+  bankDetails?: BankDetails
   fee: number
-  paymentMethod: string
+  createdAt: string
+  updatedAt: string
 }
 
-export interface MarketData {
-  symbol: string
-  name: string
-  price: number
-  change24h: number
-  volume24h: number
-  marketCap: number
-  icon: string
+// Trade 
+
+export interface TradeOrder {
+  id: string
+  type: TradeType
+  fromAsset: string
+  toAsset: string
+  fromAmount: number
+  toAmount: number
+  rate: number
+  fee: number
+  status: TransactionStatus
+  createdAt: string
+  completedAt?: string
 }
 
-export interface PaymentMethod {
+export interface TradeLimits {
+  daily: number
+  monthly: number
+  usedToday: number
+  usedMonth: number
+}
+
+// Payment 
+
+export interface BankDetails {
+  bankName: string
+  accountNumber: string
+  accountName: string
+}
+
+export interface PaymentInstruction {
+  bankName: string
+  accountNumber: string
+  accountName: string
+  amount: number
+  currency: string
+  reference: string
+  expiresAt: number
+}
+
+export interface PaymentMethodOption {
   id: string
   name: string
   description: string
@@ -90,35 +148,29 @@ export interface PaymentMethod {
   }
 }
 
-export interface TradeLimits {
-  daily: number
-  monthly: number
-  usedToday: number
-  usedMonth: number
+// Market Data
+
+export interface MarketData {
+  symbol: string
+  name: string
+  price: number
+  change24h: number
+  volume24h: number
+  logo: string
 }
+
+// Notifications
 
 export interface Notification {
   id: string
-  type: 'trade' | 'security' | 'system' | 'promotion'
+  type: NotificationType
   title: string
   message: string
   read: boolean
-  date: string
+  createdAt: string
 }
 
-export interface TradeOrder {
-  id: string
-  type: 'buy' | 'sell' | 'swap'
-  fromAsset: string
-  toAsset: string
-  fromAmount: number
-  toAmount: number
-  rate: number
-  fee: number
-  status: 'pending' | 'processing' | 'completed' | 'failed'
-  createdAt: string
-  completedAt?: string
-}
+// UI 
 
 export interface QuickAction {
   id: string
@@ -126,4 +178,26 @@ export interface QuickAction {
   icon: string
   action: () => void
   disabled?: boolean
+}
+
+// Currency / Crypto Options 
+
+export interface CurrencyOption {
+  code: string
+  name: string
+  symbol: string
+  flag: string
+  priceKey: string
+}
+
+export interface CryptoOption {
+  symbol: string
+  name: string
+  logo: string
+  change: number
+  price_ngn: number
+  price_ghs: number
+  price_bwp: number
+  price_xof: number
+  price_sll: number
 }

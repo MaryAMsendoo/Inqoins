@@ -5,61 +5,72 @@ import {
   ShieldCheck,
   Zap,
   Info,
-  TrendingUp,
-  TrendingDown,
-  CheckCircle,
 } from 'lucide-react'
 import {
   CRYPTO_OPTIONS,
   CURRENCY_OPTIONS,
   SWAP_RATES,
-  MOCK_BALANCES,
+  MOCK_WALLET,
+  MOCK_FIAT_BALANCES,
+  PAYMENT_INSTRUCTIONS,
 } from '@/data/mock'
+import type { BankDetails } from '@/types'
+import MarketRates from '@/components/trade/MarketRates'
+import WalletSummary from '@/components/trade/WalletSummary'
+import PaymentModal from '@/components/trade/PaymentModal'
+import BankDetailsForm from '@/components/trade/BankDetailsForm'
+import SwapConfirmModal from '@/components/trade/SwapConfirmModal'
 
 type TradeMode = 'Buy' | 'Sell' | 'Swap'
 type CryptoOption = typeof CRYPTO_OPTIONS[number]
 type CurrencyOption = typeof CURRENCY_OPTIONS[number]
 
+function generateReference() {
+  return 'INQ-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+}
+
 export default function TradePage() {
   const [mode, setMode] = useState<TradeMode>('Buy')
   const [amount, setAmount] = useState('')
 
-  // Buy/Sell state
+  // Shared selectors
   const [selectedCrypto, setSelectedCrypto] = useState(CRYPTO_OPTIONS[0])
   const [selectedCurrency, setSelectedCurrency] = useState(CURRENCY_OPTIONS[0])
   const [showCryptoDD, setShowCryptoDD] = useState(false)
   const [showCurrencyDD, setShowCurrencyDD] = useState(false)
 
-  // Swap state
+  // Swap
   const [fromCrypto, setFromCrypto] = useState(CRYPTO_OPTIONS[0])
   const [toCrypto, setToCrypto] = useState(CRYPTO_OPTIONS[1])
-  const [showFromDD, setShowFromDD] = useState(false)
-  const [showToDD, setShowToDD] = useState(false)
+  const [showSwapConfirm, setShowSwapConfirm] = useState(false)
 
-  // Confirmation state
+  // Buy modal
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [paymentInstruction, setPaymentInstruction] = useState<any>(null)
+
+  // Sell
+  const [sellStep, setSellStep] = useState<'form' | 'bank' | 'success'>('form')
   const [isProcessing, setIsProcessing] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
 
-  // Get price for selected crypto in selected currency
-  const getPrice = (crypto: CryptoOption, currency: CurrencyOption) => {
-    return crypto[currency.priceKey as keyof CryptoOption] as number
-  }
+  const getPrice = (crypto: CryptoOption, currency: CurrencyOption) =>
+    crypto[currency.priceKey as keyof typeof crypto] as number
 
   const currentRate = getPrice(selectedCrypto, selectedCurrency)
+  const fiatBalance = MOCK_FIAT_BALANCES[selectedCurrency.code] || 0
 
-  // Buy: user pays fiat → receives crypto
+  // Buy: fiat → crypto
   const buyReceiveAmount = useMemo(() => {
     if (!amount || isNaN(parseFloat(amount))) return '0.00000000'
     return (parseFloat(amount) / currentRate).toFixed(8)
   }, [amount, currentRate])
 
-  // Sell: user sends crypto → receives fiat
+  // Sell: crypto → fiat
   const sellReceiveAmount = useMemo(() => {
     if (!amount || isNaN(parseFloat(amount))) return '0.00'
-    return (parseFloat(amount) * currentRate).toLocaleString()
+    return (parseFloat(amount) * currentRate).toLocaleString(undefined, { maximumFractionDigits: 2 })
   }, [amount, currentRate])
 
-  // Swap: BTC → USDT or USDT → BTC
+  // Swap
   const swapKey = `${fromCrypto.symbol}-${toCrypto.symbol}` as keyof typeof SWAP_RATES
   const swapRate = SWAP_RATES[swapKey] || 1
   const swapReceiveAmount = useMemo(() => {
@@ -76,18 +87,32 @@ export default function TradePage() {
     setAmount('')
   }
 
-  const handleConfirm = async () => {
+  const handleBuy = () => {
     if (!amount || parseFloat(amount) <= 0) return
-    setIsProcessing(true)
-    await new Promise((r) => setTimeout(r, 2000))
-    setIsProcessing(false)
-    setIsSuccess(true)
-    await new Promise((r) => setTimeout(r, 3000))
-    setIsSuccess(false)
+    const bankInfo = PAYMENT_INSTRUCTIONS[selectedCurrency.code as keyof typeof PAYMENT_INSTRUCTIONS]
+    setPaymentInstruction({
+      ...bankInfo,
+      amount: parseFloat(amount),
+      currency: selectedCurrency.code,
+      reference: generateReference(),
+      expiresAt: Date.now() + 30 * 60 * 1000,
+    })
+    setShowPaymentModal(true)
+  }
+
+  const handlePaymentConfirmed = () => {
+    setShowPaymentModal(false)
     setAmount('')
   }
 
-  const quickAmounts = {
+  const handleSellConfirm = async (details: BankDetails) => {
+    setIsProcessing(true)
+    await new Promise((r) => setTimeout(r, 2500))
+    setIsProcessing(false)
+    setSellStep('success')
+  }
+
+  const quickAmounts: Record<string, string[]> = {
     NGN: ['10,000', '50,000', '100,000', '500,000'],
     GHS: ['100', '500', '1,000', '5,000'],
     BWP: ['100', '500', '1,000', '5,000'],
@@ -95,48 +120,46 @@ export default function TradePage() {
     SLL: ['50,000', '200,000', '500,000', '1,000,000'],
   }
 
-  const currentQuickAmounts = quickAmounts[selectedCurrency.code as keyof typeof quickAmounts]
+  const Dropdown = ({
+    show,
+    items,
+    onSelect,
+    renderItem,
+  }: {
+    show: boolean
+    items: any[]
+    onSelect: (item: any) => void
+    renderItem: (item: any) => React.ReactNode
+  }) =>
+    show ? (
+      <div className="absolute right-0 mt-2 w-56 bg-card border border-line rounded-xl shadow-lg z-20 overflow-hidden">
+        {items.map((item, i) => (
+          <button
+            key={i}
+            onClick={() => onSelect(item)}
+            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-light transition-colors text-left cursor-pointer border-none bg-transparent"
+          >
+            {renderItem(item)}
+          </button>
+        ))}
+      </div>
+    ) : null
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="font-display text-2xl font-black text-ink">Trade</h1>
         <p className="text-sm text-ink-muted mt-1">
           Buy, sell, and swap Bitcoin and USDT with your local currency
         </p>
       </div>
 
-      {/* Market cards */}
-      {/* <div className="grid grid-cols-2 gap-4 mb-6">
-        {CRYPTO_OPTIONS.map((crypto) => (
-          <div
-            key={crypto.symbol}
-            className="bg-card border border-line rounded-2xl p-4 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <img src={crypto.logo} alt={crypto.symbol} className="w-10 h-10 rounded-full" />
-              <div>
-                <p className="text-sm font-bold text-ink">{crypto.symbol}</p>
-                <p className="text-xs text-ink-muted">{crypto.name}</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-bold text-ink">
-                {selectedCurrency.symbol}
-                {getPrice(crypto, selectedCurrency).toLocaleString()}
-              </p>
-              <div className={`flex items-center justify-end gap-1 text-xs font-semibold
-                ${crypto.change >= 0 ? 'text-up' : 'text-down'}`}
-              >
-                {crypto.change >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                {crypto.change >= 0 ? '+' : ''}{crypto.change}%
-              </div>
-            </div>
-          </div>
-        ))}
-      </div> */}
+      {/* Market rates */}
+      <div className="mb-6">
+        <MarketRates selectedCurrency={selectedCurrency} />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -144,12 +167,12 @@ export default function TradePage() {
         <div className="lg:col-span-2">
           <div className="bg-card border border-line rounded-2xl overflow-hidden">
 
-            {/* Mode tabs */}
+            {/* Tabs */}
             <div className="flex border-b border-line">
               {(['Buy', 'Sell', 'Swap'] as TradeMode[]).map((m) => (
                 <button
                   key={m}
-                  onClick={() => { setMode(m); setAmount('') }}
+                  onClick={() => { setMode(m); setAmount(''); setSellStep('form') }}
                   className={`flex-1 py-4 text-sm font-bold border-none transition-colors cursor-pointer
                     ${mode === m
                       ? 'text-brand bg-brand-light border-b-2 border-brand'
@@ -163,14 +186,14 @@ export default function TradePage() {
 
             <div className="p-6 flex flex-col gap-5">
 
-              {/* ── BUY MODE ── */}
+              {/* ── BUY ── */}
               {mode === 'Buy' && (
                 <>
                   <p className="text-xs text-ink-muted bg-brand-light border border-brand rounded-xl px-4 py-2.5">
-                    Pay with your local currency and receive Bitcoin or USDT in your Inqoins wallet instantly.
+                    Pay with your local currency and receive BTC or USDT in your wallet instantly after payment confirmation.
                   </p>
 
-                  {/* You Pay — fiat */}
+                  {/* You Pay */}
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
                       You Pay
@@ -183,7 +206,6 @@ export default function TradePage() {
                         onChange={(e) => setAmount(e.target.value)}
                         className="flex-1 bg-transparent text-2xl font-black text-ink outline-none placeholder:text-ink-faint font-display"
                       />
-                      {/* Currency selector */}
                       <div className="relative">
                         <button
                           onClick={() => { setShowCurrencyDD(!showCurrencyDD); setShowCryptoDD(false) }}
@@ -193,33 +215,28 @@ export default function TradePage() {
                           <span className="text-sm font-bold text-ink">{selectedCurrency.code}</span>
                           <ChevronDown size={13} className="text-ink-faint" />
                         </button>
-                        {showCurrencyDD && (
-                          <div className="absolute right-0 mt-2 w-56 bg-card border border-line rounded-xl shadow-lg z-20 overflow-hidden">
-                            {CURRENCY_OPTIONS.map((currency) => (
-                              <button
-                                key={currency.code}
-                                onClick={() => { setSelectedCurrency(currency); setShowCurrencyDD(false); setAmount('') }}
-                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-light transition-colors text-left"
-                              >
-                                <img src={currency.flag} alt={currency.code} className="w-6 h-4 rounded-sm object-cover" />
-                                <div>
-                                  <p className="text-sm font-semibold text-ink">{currency.name}</p>
-                                  <p className="text-xs text-ink-muted">{currency.code}</p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <Dropdown
+                          show={showCurrencyDD}
+                          items={CURRENCY_OPTIONS}
+                          onSelect={(c) => { setSelectedCurrency(c); setShowCurrencyDD(false); setAmount('') }}
+                          renderItem={(c) => (
+                            <>
+                              <img src={c.flag} alt={c.code} className="w-6 h-4 rounded-sm object-cover" />
+                              <div>
+                                <p className="text-sm font-semibold text-ink">{c.name}</p>
+                                <p className="text-xs text-ink-muted">{c.code}</p>
+                              </div>
+                            </>
+                          )}
+                        />
                       </div>
                     </div>
-
-                    {/* Quick amounts */}
                     <div className="flex items-center gap-2 flex-wrap mt-1">
-                      {currentQuickAmounts.map((amt) => (
+                      {(quickAmounts[selectedCurrency.code] || []).map((amt) => (
                         <button
                           key={amt}
                           onClick={() => setAmount(amt.replace(/,/g, ''))}
-                          className="text-xs font-semibold text-brand bg-brand-light px-3 py-1.5 rounded-lg hover:bg-brand hover:text-white transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-brand bg-brand-light px-3 py-1.5 rounded-lg hover:bg-brand hover:text-white transition-colors cursor-pointer border-none"
                         >
                           {selectedCurrency.symbol}{amt}
                         </button>
@@ -227,7 +244,6 @@ export default function TradePage() {
                     </div>
                   </div>
 
-                  {/* Divider */}
                   <div className="flex items-center gap-4">
                     <div className="flex-1 h-px bg-line" />
                     <div className="w-9 h-9 rounded-full border border-line bg-card flex items-center justify-center text-ink-muted">
@@ -236,7 +252,7 @@ export default function TradePage() {
                     <div className="flex-1 h-px bg-line" />
                   </div>
 
-                  {/* You Receive — crypto */}
+                  {/* You Receive */}
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
                       You Receive
@@ -245,7 +261,6 @@ export default function TradePage() {
                       <p className="flex-1 text-2xl font-black text-ink font-display">
                         {buyReceiveAmount}
                       </p>
-                      {/* Crypto selector */}
                       <div className="relative">
                         <button
                           onClick={() => { setShowCryptoDD(!showCryptoDD); setShowCurrencyDD(false) }}
@@ -255,152 +270,218 @@ export default function TradePage() {
                           <span className="text-sm font-bold text-ink">{selectedCrypto.symbol}</span>
                           <ChevronDown size={13} className="text-ink-faint" />
                         </button>
-                        {showCryptoDD && (
-                          <div className="absolute right-0 mt-2 w-48 bg-card border border-line rounded-xl shadow-lg z-20 overflow-hidden">
-                            {CRYPTO_OPTIONS.map((crypto) => (
-                              <button
-                                key={crypto.symbol}
-                                onClick={() => { setSelectedCrypto(crypto); setShowCryptoDD(false); setAmount('') }}
-                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-light transition-colors text-left"
-                              >
-                                <img src={crypto.logo} alt={crypto.symbol} className="w-6 h-6 rounded-full" />
-                                <div>
-                                  <p className="text-sm font-semibold text-ink">{crypto.symbol}</p>
-                                  <p className="text-xs text-ink-muted">{crypto.name}</p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <Dropdown
+                          show={showCryptoDD}
+                          items={CRYPTO_OPTIONS}
+                          onSelect={(c) => { setSelectedCrypto(c); setShowCryptoDD(false); setAmount('') }}
+                          renderItem={(c) => (
+                            <>
+                              <img src={c.logo} alt={c.symbol} className="w-6 h-6 rounded-full" />
+                              <div>
+                                <p className="text-sm font-semibold text-ink">{c.symbol}</p>
+                                <p className="text-xs text-ink-muted">{c.name}</p>
+                              </div>
+                            </>
+                          )}
+                        />
                       </div>
                     </div>
                   </div>
+
+                  {/* Rate info */}
+                  <div className="bg-card-alt rounded-xl px-4 py-3 flex flex-col gap-2">
+                    {[
+                      { label: 'Rate', value: `1 ${selectedCrypto.symbol} = ${selectedCurrency.symbol}${currentRate.toLocaleString()}`, icon: <Info size={12} /> },
+                      { label: 'Fee', value: 'Free', green: true },
+                      { label: 'Settlement', value: 'After payment confirmation', icon: <Zap size={11} className="text-brand" /> },
+                    ].map((item) => (
+                      <div key={item.label} className="flex items-center justify-between text-xs">
+                        <span className="text-ink-muted flex items-center gap-1">{item.icon}{item.label}</span>
+                        <span className={`font-bold ${item.green ? 'text-up' : 'text-ink'}`}>{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={handleBuy}
+                    disabled={!amount || parseFloat(amount) <= 0}
+                    className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-4 rounded-xl transition-colors border-none cursor-pointer"
+                  >
+                    Buy {selectedCrypto.symbol}
+                  </button>
                 </>
               )}
 
-              {/* ── SELL MODE ── */}
+              {/* ── SELL ── */}
               {mode === 'Sell' && (
                 <>
-                  <p className="text-xs text-ink-muted bg-down-light border border-down rounded-xl px-4 py-2.5">
-                    Send your Bitcoin or USDT and receive local currency directly to your bank or mobile money.
-                  </p>
-
-                  {/* You Send — crypto */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
-                        You Send
-                      </label>
-                      <span className="text-xs text-ink-muted">
-                        Balance: <span className="font-bold text-ink">
-                          {MOCK_BALANCES[selectedCrypto.symbol as keyof typeof MOCK_BALANCES]} {selectedCrypto.symbol}
-                        </span>
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 bg-card-alt border border-line rounded-xl px-4 py-3.5 focus-within:border-brand transition-colors">
-                      <input
-                        type="number"
-                        placeholder="0.00"
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                        className="flex-1 bg-transparent text-2xl font-black text-ink outline-none placeholder:text-ink-faint font-display"
-                      />
-                      <div className="relative">
-                        <button
-                          onClick={() => { setShowCryptoDD(!showCryptoDD); setShowCurrencyDD(false) }}
-                          className="flex items-center gap-2 bg-card border border-line rounded-lg px-3 py-2 hover:border-line-dark transition-colors cursor-pointer"
-                        >
-                          <img src={selectedCrypto.logo} alt={selectedCrypto.symbol} className="w-5 h-5 rounded-full" />
-                          <span className="text-sm font-bold text-ink">{selectedCrypto.symbol}</span>
-                          <ChevronDown size={13} className="text-ink-faint" />
-                        </button>
-                        {showCryptoDD && (
-                          <div className="absolute right-0 mt-2 w-48 bg-card border border-line rounded-xl shadow-lg z-20 overflow-hidden">
-                            {CRYPTO_OPTIONS.map((crypto) => (
-                              <button
-                                key={crypto.symbol}
-                                onClick={() => { setSelectedCrypto(crypto); setShowCryptoDD(false); setAmount('') }}
-                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-light transition-colors text-left"
-                              >
-                                <img src={crypto.logo} alt={crypto.symbol} className="w-6 h-6 rounded-full" />
-                                <div>
-                                  <p className="text-sm font-semibold text-ink">{crypto.symbol}</p>
-                                  <p className="text-xs text-ink-muted">{crypto.name}</p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                  {sellStep === 'success' ? (
+                    <div className="flex flex-col items-center gap-4 py-8">
+                      <div className="w-16 h-16 rounded-full bg-up-light flex items-center justify-center">
+                        <ShieldCheck size={32} className="text-up" />
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Divider */}
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px bg-line" />
-                    <div className="w-9 h-9 rounded-full border border-line bg-card flex items-center justify-center text-ink-muted">
-                      <ArrowLeftRight size={15} />
-                    </div>
-                    <div className="flex-1 h-px bg-line" />
-                  </div>
-
-                  {/* You Get — fiat */}
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
-                      You Get
-                    </label>
-                    <div className="flex items-center gap-3 bg-up-light border border-line rounded-xl px-4 py-3.5">
-                      <p className="flex-1 text-2xl font-black text-ink font-display">
-                        {sellReceiveAmount}
+                      <p className="font-bold text-ink text-lg">Sell Order Placed!</p>
+                      <p className="text-sm text-ink-muted text-center max-w-xs">
+                        Your crypto has been deducted. Fiat will be sent to your bank account within minutes.
                       </p>
-                      <div className="relative">
-                        <button
-                          onClick={() => { setShowCurrencyDD(!showCurrencyDD); setShowCryptoDD(false) }}
-                          className="flex items-center gap-2 bg-card border border-line rounded-lg px-3 py-2 hover:border-line-dark transition-colors cursor-pointer"
-                        >
-                          <img src={selectedCurrency.flag} alt={selectedCurrency.code} className="w-5 h-3.5 rounded-sm object-cover" />
-                          <span className="text-sm font-bold text-ink">{selectedCurrency.code}</span>
-                          <ChevronDown size={13} className="text-ink-faint" />
-                        </button>
-                        {showCurrencyDD && (
-                          <div className="absolute right-0 mt-2 w-56 bg-card border border-line rounded-xl shadow-lg z-20 overflow-hidden">
-                            {CURRENCY_OPTIONS.map((currency) => (
-                              <button
-                                key={currency.code}
-                                onClick={() => { setSelectedCurrency(currency); setShowCurrencyDD(false) }}
-                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-light transition-colors text-left"
-                              >
-                                <img src={currency.flag} alt={currency.code} className="w-6 h-4 rounded-sm object-cover" />
-                                <div>
-                                  <p className="text-sm font-semibold text-ink">{currency.name}</p>
-                                  <p className="text-xs text-ink-muted">{currency.code}</p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        onClick={() => { setSellStep('form'); setAmount('') }}
+                        className="text-sm font-bold text-brand hover:text-brand-hover transition-colors cursor-pointer"
+                      >
+                        Make another trade
+                      </button>
                     </div>
-                  </div>
+                  ) : sellStep === 'bank' ? (
+                    <>
+                      <p className="text-xs text-ink-muted bg-down-light border border-down rounded-xl px-4 py-2.5">
+                        Enter your bank account to receive <strong className="text-ink">{selectedCurrency.symbol}{sellReceiveAmount}</strong> after your crypto is deducted.
+                      </p>
+                      <BankDetailsForm
+                        selectedCurrency={selectedCurrency}
+                        cryptoSymbol={selectedCrypto.symbol}
+                        cryptoAmount={amount}
+                        fiatAmount={sellReceiveAmount}
+                        onConfirm={handleSellConfirm}
+                        isProcessing={isProcessing}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs text-ink-muted bg-card-alt border border-line rounded-xl px-4 py-2.5">
+                        Send your Bitcoin or USDT and receive local currency directly to your bank or mobile money account.
+                      </p>
+
+                      {/* You Send — crypto */}
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
+                            You Send
+                          </label>
+                          <span className="text-xs text-ink-muted">
+                            Balance: <span className="font-bold text-ink">
+                              {MOCK_WALLET[selectedCrypto.symbol as keyof typeof MOCK_WALLET]} {selectedCrypto.symbol}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 bg-card-alt border border-line rounded-xl px-4 py-3.5 focus-within:border-brand transition-colors">
+                          <input
+                            type="number"
+                            placeholder="0.00"
+                            value={amount}
+                            onChange={(e) => setAmount(e.target.value)}
+                            className="flex-1 bg-transparent text-2xl font-black text-ink outline-none placeholder:text-ink-faint font-display"
+                          />
+                          <div className="relative">
+                            <button
+                              onClick={() => { setShowCryptoDD(!showCryptoDD); setShowCurrencyDD(false) }}
+                              className="flex items-center gap-2 bg-card border border-line rounded-lg px-3 py-2 hover:border-line-dark transition-colors cursor-pointer"
+                            >
+                              <img src={selectedCrypto.logo} alt={selectedCrypto.symbol} className="w-5 h-5 rounded-full" />
+                              <span className="text-sm font-bold text-ink">{selectedCrypto.symbol}</span>
+                              <ChevronDown size={13} className="text-ink-faint" />
+                            </button>
+                            <Dropdown
+                              show={showCryptoDD}
+                              items={CRYPTO_OPTIONS}
+                              onSelect={(c) => { setSelectedCrypto(c); setShowCryptoDD(false); setAmount('') }}
+                              renderItem={(c) => (
+                                <>
+                                  <img src={c.logo} alt={c.symbol} className="w-6 h-6 rounded-full" />
+                                  <div>
+                                    <p className="text-sm font-semibold text-ink">{c.symbol}</p>
+                                    <p className="text-xs text-ink-muted">{c.name}</p>
+                                  </div>
+                                </>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 h-px bg-line" />
+                        <div className="w-9 h-9 rounded-full border border-line bg-card flex items-center justify-center text-ink-muted">
+                          <ArrowLeftRight size={15} />
+                        </div>
+                        <div className="flex-1 h-px bg-line" />
+                      </div>
+
+                      {/* You Get — fiat */}
+                      <div className="flex flex-col gap-2">
+                        <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
+                          You Get
+                        </label>
+                        <div className="flex items-center gap-3 bg-up-light border border-line rounded-xl px-4 py-3.5">
+                          <p className="flex-1 text-2xl font-black text-ink font-display">
+                            {sellReceiveAmount}
+                          </p>
+                          <div className="relative">
+                            <button
+                              onClick={() => { setShowCurrencyDD(!showCurrencyDD); setShowCryptoDD(false) }}
+                              className="flex items-center gap-2 bg-card border border-line rounded-lg px-3 py-2 hover:border-line-dark transition-colors cursor-pointer"
+                            >
+                              <img src={selectedCurrency.flag} alt={selectedCurrency.code} className="w-5 h-3.5 rounded-sm object-cover" />
+                              <span className="text-sm font-bold text-ink">{selectedCurrency.code}</span>
+                              <ChevronDown size={13} className="text-ink-faint" />
+                            </button>
+                            <Dropdown
+                              show={showCurrencyDD}
+                              items={CURRENCY_OPTIONS}
+                              onSelect={(c) => { setSelectedCurrency(c); setShowCurrencyDD(false) }}
+                              renderItem={(c) => (
+                                <>
+                                  <img src={c.flag} alt={c.code} className="w-6 h-4 rounded-sm object-cover" />
+                                  <div>
+                                    <p className="text-sm font-semibold text-ink">{c.name}</p>
+                                    <p className="text-xs text-ink-muted">{c.code}</p>
+                                  </div>
+                                </>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Rate info */}
+                      <div className="bg-card-alt rounded-xl px-4 py-3 flex flex-col gap-2">
+                        {[
+                          { label: 'Rate', value: `1 ${selectedCrypto.symbol} = ${selectedCurrency.symbol}${currentRate.toLocaleString()}` },
+                          { label: 'Fee', value: 'Free', green: true },
+                          { label: 'Settlement', value: 'Within minutes' },
+                        ].map((item) => (
+                          <div key={item.label} className="flex items-center justify-between text-xs">
+                            <span className="text-ink-muted">{item.label}</span>
+                            <span className={`font-bold ${item.green ? 'text-up' : 'text-ink'}`}>{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        onClick={() => { if (amount && parseFloat(amount) > 0) setSellStep('bank') }}
+                        disabled={!amount || parseFloat(amount) <= 0}
+                        className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-4 rounded-xl transition-colors border-none cursor-pointer"
+                      >
+                        Continue to Bank Details
+                      </button>
+                    </>
+                  )}
                 </>
               )}
 
-              {/* ── SWAP MODE ── */}
+              {/* ── SWAP ── */}
               {mode === 'Swap' && (
                 <>
                   <p className="text-xs text-ink-muted bg-brand-light border border-brand rounded-xl px-4 py-2.5">
-                    Instantly swap between Bitcoin and USDT at the live market rate. No fees, no waiting.
+                    Instantly swap between Bitcoin and USDT at the live market rate. Completely free, no fees.
                   </p>
 
-                  {/* From crypto */}
+                  {/* From */}
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
-                        From
-                      </label>
+                      <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">From</label>
                       <span className="text-xs text-ink-muted">
                         Balance: <span className="font-bold text-ink">
-                          {MOCK_BALANCES[fromCrypto.symbol as keyof typeof MOCK_BALANCES]} {fromCrypto.symbol}
+                          {MOCK_WALLET[fromCrypto.symbol as keyof typeof MOCK_WALLET]} {fromCrypto.symbol}
                         </span>
                       </span>
                     </div>
@@ -419,7 +500,7 @@ export default function TradePage() {
                     </div>
                   </div>
 
-                  {/* Swap direction button */}
+                  {/* Swap direction */}
                   <div className="flex items-center gap-4">
                     <div className="flex-1 h-px bg-line" />
                     <button
@@ -431,11 +512,9 @@ export default function TradePage() {
                     <div className="flex-1 h-px bg-line" />
                   </div>
 
-                  {/* To crypto */}
+                  {/* To */}
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">
-                      To
-                    </label>
+                    <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">To</label>
                     <div className="flex items-center gap-3 bg-up-light border border-line rounded-xl px-4 py-3.5">
                       <p className="flex-1 text-2xl font-black text-ink font-display">
                         {swapReceiveAmount}
@@ -446,104 +525,79 @@ export default function TradePage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Rate info */}
+                  <div className="bg-card-alt rounded-xl px-4 py-3 flex flex-col gap-2">
+                    {[
+                      { label: 'Rate', value: `1 ${fromCrypto.symbol} = ${swapRate.toLocaleString()} ${toCrypto.symbol}` },
+                      { label: 'Fee', value: 'Free', green: true },
+                      { label: 'Settlement', value: 'Instant', icon: <Zap size={11} className="text-brand" /> },
+                    ].map((item: any) => (
+                      <div key={item.label} className="flex items-center justify-between text-xs">
+                        <span className="text-ink-muted">{item.label}</span>
+                        <span className={`font-bold flex items-center gap-1 ${item.green ? 'text-up' : 'text-ink'}`}>
+                          {item.icon}{item.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={() => { if (amount && parseFloat(amount) > 0) setShowSwapConfirm(true) }}
+                    disabled={!amount || parseFloat(amount) <= 0}
+                    className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-4 rounded-xl transition-colors border-none cursor-pointer"
+                  >
+                    Swap {fromCrypto.symbol} to {toCrypto.symbol}
+                  </button>
                 </>
               )}
-
-              {/* Rate info — shown for all modes */}
-              <div className="bg-card-alt rounded-xl px-4 py-3 flex flex-col gap-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted flex items-center gap-1">
-                    <Info size={12} /> Rate
-                  </span>
-                  <span className="font-bold text-ink">
-                    {mode === 'Swap'
-                      ? `1 ${fromCrypto.symbol} = ${swapRate.toLocaleString()} ${toCrypto.symbol}`
-                      : `1 ${selectedCrypto.symbol} = ${selectedCurrency.symbol}${currentRate.toLocaleString()}`
-                    }
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">Transaction Fee</span>
-                  <span className="font-bold text-up">Free</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">Settlement</span>
-                  <span className="font-bold text-ink flex items-center gap-1">
-                    <Zap size={11} className="text-brand" /> Instant
-                  </span>
-                </div>
-              </div>
-
-              {/* Success state */}
-              {isSuccess && (
-                <div className="flex items-center gap-3 bg-up-light border border-up rounded-xl px-4 py-3">
-                  <CheckCircle size={18} className="text-up" />
-                  <div>
-                    <p className="text-sm font-bold text-up">Transaction Successful!</p>
-                    <p className="text-xs text-ink-muted">Your balance has been updated.</p>
-                  </div>
-                </div>
-              )}
-
-              {/* CTA Button */}
-              <button
-                onClick={handleConfirm}
-                disabled={isProcessing || !amount || parseFloat(amount) <= 0}
-                className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-4 rounded-xl transition-colors border-none cursor-pointer"
-              >
-                {isProcessing
-                  ? 'Processing...'
-                  : mode === 'Buy'
-                  ? `Buy ${selectedCrypto.symbol}`
-                  : mode === 'Sell'
-                  ? `Sell ${selectedCrypto.symbol}`
-                  : `Swap ${fromCrypto.symbol} → ${toCrypto.symbol}`
-                }
-              </button>
 
               {/* Security note */}
               <div className="flex items-center justify-center gap-2">
                 <ShieldCheck size={13} className="text-up" />
-                <span className="text-xs text-ink-faint">
-                  Secured by BitGo. KYC verified transactions only.
-                </span>
+                <span className="text-xs text-ink-faint">Secured by BitGo. KYC verified transactions only.</span>
               </div>
 
             </div>
           </div>
         </div>
 
-        {/* Right — Balances */}
+        {/* Right sidebar */}
         <div className="flex flex-col gap-5">
-          <div className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-4">
-            <p className="text-sm font-bold text-ink">Your Balances</p>
-            <div className="flex flex-col gap-3">
-              {CRYPTO_OPTIONS.map((crypto) => (
-                <div key={crypto.symbol} className="flex items-center justify-between py-2.5 border-b border-line last:border-0">
-                  <div className="flex items-center gap-3">
-                    <img src={crypto.logo} alt={crypto.symbol} className="w-8 h-8 rounded-full" />
-                    <div>
-                      <p className="text-sm font-bold text-ink">{crypto.symbol}</p>
-                      <p className="text-xs text-ink-faint">{crypto.name}</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-ink">
-                      {MOCK_BALANCES[crypto.symbol as keyof typeof MOCK_BALANCES]}
-                    </p>
-                    <p className="text-xs text-ink-faint">
-                      {selectedCurrency.symbol}
-                      {(MOCK_BALANCES[crypto.symbol as keyof typeof MOCK_BALANCES] * getPrice(crypto, selectedCurrency)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <WalletSummary
+            selectedCurrency={selectedCurrency}
+            fiatBalance={fiatBalance}
+          />
+
           
         </div>
 
       </div>
+
+      {/* Payment Modal (Buy) */}
+      {showPaymentModal && paymentInstruction && (
+        <PaymentModal
+          instruction={paymentInstruction}
+          onClose={() => setShowPaymentModal(false)}
+          onConfirmPayment={handlePaymentConfirmed}
+        />
+      )}
+
+      {/* Swap Confirm Modal */}
+      {showSwapConfirm && (
+        <SwapConfirmModal
+          fromSymbol={fromCrypto.symbol}
+          fromLogo={fromCrypto.logo}
+          toSymbol={toCrypto.symbol}
+          toLogo={toCrypto.logo}
+          fromAmount={amount}
+          toAmount={swapReceiveAmount}
+          rate={swapRate}
+          onClose={() => setShowSwapConfirm(false)}
+          onConfirm={() => { setShowSwapConfirm(false); setAmount('') }}
+        />
+      )}
+
     </div>
   )
 }

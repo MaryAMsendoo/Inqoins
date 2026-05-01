@@ -37,18 +37,15 @@ export default function Sidebar() {
       <div className={`flex items-center h-16 border-b border-line px-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
         {!collapsed && (
           <NavLink to="/" className="no-underline flex items-center gap-2">
-            <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center shrink-0">
-              <Bitcoin size={16} color="white" />
-            </div>
-            <span className="font-display text-lg font-black text-ink">
-              Inq<span className="text-brand">oins</span>
+            <span className="font-display w-24 h-auto text-lg font-black text-ink">
+              <img src="/logo-dark.jpeg" alt="Inqoins Logo" className='w-full' />
             </span>
           </NavLink>
         )}
         {collapsed && (
           <NavLink to="/" className="no-underline">
-            <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
-              <Bitcoin size={16} color="white" />
+            <div className="w-8 h-8 flex items-center justify-center">
+              <img src="/logo-icon.png" alt="Inqoins Logo" />
             </div>
           </NavLink>
         )}

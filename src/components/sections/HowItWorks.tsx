@@ -133,8 +133,14 @@ export default function HowItWorks() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false }}
                 transition={{ duration: 0.6, delay: 0.3 }}
+                style={{
+            backgroundImage: `url(/card4.jpg)`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
             >
-                <div className='bg-gradient-to-r from-purple-900 to-blue-600 rounded-2xl p-8 text-white'>
+                <div className='rounded-2xl p-8 text-white'>
                     <h3 className='text-2xl font-bold mb-3'>
                         Ready to start your crypto journey?
                     </h3>

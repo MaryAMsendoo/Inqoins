@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { 
-  ArrowUpRight, 
-  ArrowDownLeft, 
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
   ArrowLeftRight,
   TrendingUp,
   TrendingDown,
@@ -9,12 +9,12 @@ import {
   Eye,
   EyeOff,
   ChevronRight,
-  Bell,
   Copy,
   CheckCircle,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { CRYPTO_OPTIONS, CURRENCY_OPTIONS, MOCK_WALLET, MOCK_FIAT_BALANCES } from '@/data/mock'
+import HeroBanner from '@/components/dashboard/HeroBanner'
 
 const recentTransactions = [
   {
@@ -106,75 +106,78 @@ export default function OverviewPage() {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="px-4 py-5 sm:p-6 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-6 sm:mb-8">
         <div>
-          <p className="text-sm text-ink-muted">Good morning,</p>
-          <h1 className="font-display text-2xl font-black text-ink">John Doe 👋</h1>
+          <p className="text-xs sm:text-sm text-ink-muted">Welcome back,</p>
+          <h1 className="font-display text-xl sm:text-2xl font-black text-ink">John Doe 👋</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-up-light border border-up rounded-full px-3 py-1.5">
-            <ShieldCheck size={13} className="text-up" />
-            <span className="text-xs font-bold text-up">KYC Verified</span>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 bg-up-light border border-up rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
+            <ShieldCheck size={12} className="text-up" />
+            <span className="text-xs font-bold text-up hidden xs:inline">KYC Verified</span>
+            <span className="text-xs font-bold text-up xs:hidden">KYC ✓</span>
           </div>
-          
         </div>
       </div>
 
+      {/* Hero banner carousel */}
+      <div className="mb-4 sm:mb-6">
+        <HeroBanner />
+      </div>
+
       {/* Main grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
         {/* Left — main content */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
+        <div className="lg:col-span-2 flex flex-col gap-4 sm:gap-6">
 
           {/* Portfolio card */}
           <div
-            className="rounded-2xl p-6 flex flex-col gap-6 relative overflow-hidden"
+            className="rounded-2xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-6 relative overflow-hidden"
             style={{
               background: 'linear-gradient(135deg, #1e3a8a 0%, #2563EB 60%, #6366F1 100%)',
             }}
           >
             {/* Background decoration */}
             <div
-              className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10"
+              className="absolute top-0 right-0 w-48 sm:w-64 h-48 sm:h-64 rounded-full opacity-10 pointer-events-none"
               style={{ background: '#ffffff', filter: 'blur(60px)', transform: 'translate(30%, -30%)' }}
             />
 
             {/* Top row */}
-            <div className="flex items-start justify-between relative z-10">
-              <div>
-                <p className="text-sm font-medium text-white/70">Total Portfolio Value</p>
-                <div className="flex items-center gap-3 mt-1">
+            <div className="flex items-start justify-between relative z-10 gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium text-white/70">Total Portfolio Value</p>
+                <div className="flex items-center gap-2 sm:gap-3 mt-1">
                   {hideBalance ? (
-                    <p className="font-display text-3xl font-black text-white tracking-tight">
+                    <p className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight">
                       ••••••••
                     </p>
                   ) : (
-                    <p className="font-display text-3xl font-black text-white tracking-tight">
+                    <p className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight truncate">
                       {selectedCurrency.symbol}{totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </p>
                   )}
                   <button
                     onClick={() => setHideBalance(!hideBalance)}
-                    className="text-white/60 hover:text-white transition-colors cursor-pointer"
+                    className="text-white/60 hover:text-white transition-colors cursor-pointer shrink-0"
                   >
-                    {hideBalance ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {hideBalance ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  <TrendingUp size={13} className="text-white/70" />
-                  <span className="text-xs font-semibold text-white/70">
-                    +2.4% today
-                  </span>
+                <div className="flex items-center gap-1.5 mt-1">
+                  <TrendingUp size={12} className="text-white/70" />
+                  <span className="text-xs font-semibold text-white/70">+2.4% today</span>
                 </div>
               </div>
 
-              {/* Wallet address */}
+              {/* Wallet address — hidden on very small screens, visible from sm+ */}
               <button
                 onClick={copyAddress}
-                className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-2 transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-2 transition-colors cursor-pointer shrink-0"
               >
                 {copied
                   ? <CheckCircle size={13} className="text-white" />
@@ -184,10 +187,21 @@ export default function OverviewPage() {
                   {walletAddress.slice(0, 12)}...
                 </span>
               </button>
+
+              {/* Compact copy button on mobile */}
+              <button
+                onClick={copyAddress}
+                className="sm:hidden flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-2.5 py-2 transition-colors cursor-pointer shrink-0"
+              >
+                {copied
+                  ? <CheckCircle size={13} className="text-white" />
+                  : <Copy size={13} className="text-white/70" />
+                }
+              </button>
             </div>
 
             {/* Asset breakdown */}
-            <div className="grid grid-cols-3 gap-3 relative z-10">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 relative z-10">
               {[
                 {
                   label: 'Bitcoin',
@@ -208,7 +222,7 @@ export default function OverviewPage() {
                 {
                   label: selectedCurrency.name,
                   symbol: selectedCurrency.code,
-                  logo: selectedCurrency.flag,
+                  logo: '/nigeria-flag-icon.svg',
                   amount: fiatBalance,
                   value: fiatBalance,
                   change: 0,
@@ -217,29 +231,29 @@ export default function OverviewPage() {
               ].map((asset) => (
                 <div
                   key={asset.symbol}
-                  className="bg-white/10 border border-white/15 rounded-xl px-3 py-3"
+                  className="bg-white/10 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2.5 sm:py-3"
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    {asset.isFiat ? (
-                      <span className="text-base">{asset.logo}</span>
-                    ) : (
-                      <img src={asset.logo} alt={asset.symbol} className="w-5 h-5 rounded-full" />
-                    )}
-                    <span className="text-xs font-bold text-white/80">{asset.symbol}</span>
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                    <img
+                      src={asset.logo}
+                      alt={asset.symbol}
+                      className={`rounded-full object-cover ${asset.isFiat ? 'w-4 h-4 sm:w-5 sm:h-5' : 'w-4 h-4 sm:w-5 sm:h-5'}`}
+                    />
+                    <span className="text-xs font-bold text-white/80 truncate">{asset.symbol}</span>
                   </div>
-                  <p className="font-display text-base font-black text-white">
+                  <p className="font-display text-sm sm:text-base font-black text-white truncate">
                     {hideBalance ? '••••' : asset.isFiat
                       ? `${selectedCurrency.symbol}${asset.amount.toLocaleString()}`
-                      : `${asset.amount} ${asset.symbol}`
+                      : `${asset.amount}`
                     }
                   </p>
-                  <div className={`flex items-center gap-1 mt-1 text-xs font-semibold
+                  <div className={`flex items-center gap-0.5 sm:gap-1 mt-0.5 sm:mt-1 text-xs font-semibold
                     ${asset.change >= 0 ? 'text-white/70' : 'text-red-300'}`}
                   >
                     {asset.change > 0
-                      ? <TrendingUp size={10} />
+                      ? <TrendingUp size={9} />
                       : asset.change < 0
-                      ? <TrendingDown size={10} />
+                      ? <TrendingDown size={9} />
                       : null
                     }
                     {asset.change !== 0 && `${asset.change > 0 ? '+' : ''}${asset.change}%`}
@@ -249,14 +263,14 @@ export default function OverviewPage() {
             </div>
 
             {/* Quick actions */}
-            <div className="flex items-center gap-3 relative z-10">
+            <div className="flex items-center gap-2 sm:gap-3 relative z-10">
               {quickActions.map(({ label, icon: Icon, href }) => (
                 <NavLink
                   key={label}
                   to={href}
-                  className="no-underline flex-1 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-bold py-3 rounded-xl transition-colors"
+                  className="no-underline flex-1 flex items-center justify-center gap-1.5 sm:gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold py-2.5 sm:py-3 rounded-xl transition-colors"
                 >
-                  <Icon size={15} />
+                  <Icon size={13} />
                   {label}
                 </NavLink>
               ))}
@@ -265,7 +279,7 @@ export default function OverviewPage() {
 
           {/* Recent Transactions */}
           <div className="bg-card border border-line rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line">
               <p className="text-sm font-bold text-ink">Recent Transactions</p>
               <NavLink
                 to="/dashboard/history"
@@ -279,30 +293,30 @@ export default function OverviewPage() {
               {recentTransactions.map((tx, i) => (
                 <div
                   key={tx.id}
-                  className={`flex items-center justify-between px-5 py-4 hover:bg-card-alt transition-colors
+                  className={`flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 hover:bg-card-alt transition-colors gap-3
                     ${i < recentTransactions.length - 1 ? 'border-b border-line' : ''}`}
                 >
-                  <div className="flex items-center gap-3">
-                    {/* Type icon */}
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${typeColor[tx.type]}`}>
+                  {/* Left: type icon + logo + info */}
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${typeColor[tx.type]}`}>
                       {typeIcon[tx.type]}
                     </div>
-                    {/* Asset logo */}
-                    <img src={tx.logo} alt={tx.asset} className="w-7 h-7 rounded-full" />
-                    <div>
-                      <p className="text-sm font-bold text-ink capitalize">
+                    <img src={tx.logo} alt={tx.asset} className="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-ink capitalize truncate">
                         {tx.type} {tx.asset}
                       </p>
-                      <p className="text-xs text-ink-faint">{tx.date}</p>
+                      <p className="text-xs text-ink-faint truncate">{tx.date}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  {/* Right: amount + status */}
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <div className="text-right">
-                      <p className="text-sm font-bold text-ink">{tx.amount}</p>
+                      <p className="text-xs sm:text-sm font-bold text-ink">{tx.amount}</p>
                       <p className="text-xs text-ink-muted">{tx.value}</p>
                     </div>
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[tx.status]}`}>
+                    <span className={`text-xs font-bold px-2 sm:px-2.5 py-1 rounded-full whitespace-nowrap ${statusStyles[tx.status]}`}>
                       {tx.status}
                     </span>
                   </div>
@@ -313,12 +327,12 @@ export default function OverviewPage() {
 
         </div>
 
-        {/* Right sidebar */}
-        <div className="flex flex-col gap-5">
+        {/* Right sidebar — stacks below on mobile */}
+        <div className="flex flex-col gap-4 sm:gap-5">
 
           {/* Market prices */}
           <div className="bg-card border border-line rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line">
               <p className="text-sm font-bold text-ink">Market</p>
               <span className="flex items-center gap-1.5 text-xs text-ink-muted">
                 <span className="w-1.5 h-1.5 rounded-full bg-up animate-pulse" />
@@ -330,11 +344,11 @@ export default function OverviewPage() {
               {CRYPTO_OPTIONS.map((crypto, i) => (
                 <div
                   key={crypto.symbol}
-                  className={`flex items-center justify-between px-5 py-4 hover:bg-card-alt transition-colors
+                  className={`flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 hover:bg-card-alt transition-colors
                     ${i < CRYPTO_OPTIONS.length - 1 ? 'border-b border-line' : ''}`}
                 >
-                  <div className="flex items-center gap-3">
-                    <img src={crypto.logo} alt={crypto.symbol} className="w-8 h-8 rounded-full" />
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <img src={crypto.logo} alt={crypto.symbol} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
                     <div>
                       <p className="text-sm font-bold text-ink">{crypto.symbol}</p>
                       <p className="text-xs text-ink-faint">{crypto.name}</p>
@@ -358,7 +372,7 @@ export default function OverviewPage() {
               ))}
             </div>
 
-            <div className="px-5 py-3 border-t border-line">
+            <div className="px-4 sm:px-5 py-3 border-t border-line">
               <NavLink
                 to="/dashboard/trade"
                 className="no-underline w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold py-3 rounded-xl transition-colors"
@@ -370,7 +384,7 @@ export default function OverviewPage() {
           </div>
 
           {/* Security status */}
-          <div className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-4">
+          <div className="bg-card border border-line rounded-2xl p-4 sm:p-5 flex flex-col gap-3 sm:gap-4">
             <p className="text-sm font-bold text-ink">Account Security</p>
 
             {[
@@ -381,7 +395,7 @@ export default function OverviewPage() {
             ].map((item) => (
               <div key={item.label} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0
                     ${item.done ? 'bg-up-light' : 'bg-card-alt border border-line'}`}
                   >
                     {item.done && <CheckCircle size={12} className="text-up" />}
@@ -417,4 +431,4 @@ export default function OverviewPage() {
       </div>
     </div>
   )
-} 
+}

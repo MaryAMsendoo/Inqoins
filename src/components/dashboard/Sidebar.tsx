@@ -7,8 +7,8 @@ import {
   ShieldCheck,
   Settings,
   LogOut,
-  Bitcoin,
   ChevronLeft,
+  CircleDollarSign,
 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -16,6 +16,7 @@ const navItems = [
   { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
   { icon: ArrowLeftRight, label: 'Trade', href: '/dashboard/trade' },
   { icon: Wallet, label: 'Wallet', href: '/dashboard/wallet' },
+  { icon: CircleDollarSign, label: 'Rate', href: '/dashboard/rate' },
   { icon: History, label: 'History', href: '/dashboard/history' },
   { icon: ShieldCheck, label: 'Verification', href: '/dashboard/verification' },
   { icon: Settings, label: 'Settings', href: '/dashboard/settings' },

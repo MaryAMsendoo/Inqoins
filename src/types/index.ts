@@ -183,11 +183,13 @@ export interface QuickAction {
 // Currency / Crypto Options 
 
 export interface CurrencyOption {
-  code: string
+ code: string
   name: string
   symbol: string
   flag: string
   priceKey: string
+  buyKey: string
+  sellKey: string
 }
 
 export interface CryptoOption {

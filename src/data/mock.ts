@@ -375,11 +375,51 @@ export const CRYPTO_OPTIONS = [
 ]
 
 export const CURRENCY_OPTIONS = [
-  { code: 'NGN', name: 'Nigerian Naira', symbol: '₦', flag: 'https://flagcdn.com/w20/ng.png', priceKey: 'price_ngn' },
-  { code: 'GHS', name: 'Ghana Cedi', symbol: 'GH₵', flag: 'https://flagcdn.com/w20/gh.png', priceKey: 'price_ghs' },
-  { code: 'BWP', name: 'Botswana Pula', symbol: 'P', flag: 'https://flagcdn.com/w20/bw.png', priceKey: 'price_bwp' },
-  { code: 'XOF', name: 'CFA Franc', symbol: 'CFA', flag: 'https://flagcdn.com/w20/tg.png', priceKey: 'price_xof' },
-  { code: 'SLL', name: 'Sierra Leonean Leone', symbol: 'Le', flag: 'https://flagcdn.com/w20/sl.png', priceKey: 'price_sll' },
+  {
+    code: 'NGN',
+    name: 'Nigerian Naira',
+    symbol: '₦',
+    flag: 'https://flagcdn.com/w20/ng.png',
+    priceKey: 'price_ngn',
+    buyKey: 'buy_ngn',
+    sellKey: 'sell_ngn',
+  },
+  {
+    code: 'GHS',
+    name: 'Ghana Cedi',
+    symbol: 'GH₵',
+    flag: 'https://flagcdn.com/w20/gh.png',
+    priceKey: 'price_ghs',
+    buyKey: 'buy_ghs',
+    sellKey: 'sell_ghs',
+  },
+  {
+    code: 'BWP',
+    name: 'Botswana Pula',
+    symbol: 'P',
+    flag: 'https://flagcdn.com/w20/bw.png',
+    priceKey: 'price_bwp',
+    buyKey: 'buy_bwp',
+    sellKey: 'sell_bwp',
+  },
+  {
+    code: 'XOF',
+    name: 'CFA Franc',
+    symbol: 'CFA',
+    flag: 'https://flagcdn.com/w20/tg.png',
+    priceKey: 'price_xof',
+    buyKey: 'buy_xof',
+    sellKey: 'sell_xof',
+  },
+  {
+    code: 'SLL',
+    name: 'Sierra Leonean Leone',
+    symbol: 'Le',
+    flag: 'https://flagcdn.com/w20/sl.png',
+    priceKey: 'price_sll',
+    buyKey: 'buy_sll',
+    sellKey: 'sell_sll',
+  },
 ]
 
 export const SWAP_RATES = {

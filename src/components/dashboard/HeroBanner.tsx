@@ -7,8 +7,8 @@ const cards = [
   {
     id: 1,
     image: '/card1.jpg',
-    badge: 'Live Trading',
-    badgeIcon: <Zap size={10} />,
+    // badge: 'Live Trading',
+    // badgeIcon: <Zap size={10} />,
     badgeColor: 'bg-blue-500/30 border-blue-400/40 text-blue-200',
     title: 'Buy & Sell Crypto',
     subtitle: 'Instantly',
@@ -20,8 +20,8 @@ const cards = [
   {
     id: 2,
     image: '/card2.jpg',
-    badge: 'Risk Assessment',
-    badgeIcon: <ShieldCheck size={10} />,
+    // badge: 'Risk Assessment',
+    // badgeIcon: <ShieldCheck size={10} />,
     badgeColor: 'bg-indigo-500/30 border-indigo-400/40 text-indigo-200',
     title: 'Risk Assessment',
     subtitle: '& Privacy Protection',
@@ -33,8 +33,8 @@ const cards = [
   {
     id: 3,
     image: '/card3.jpg',
-    badge: 'KYC Verified',
-    badgeIcon: <ShieldCheck size={10} />,
+    // badge: 'KYC Verified',
+    // badgeIcon: <ShieldCheck size={10} />,
     badgeColor: 'bg-cyan-500/30 border-cyan-400/40 text-cyan-200',
     title: 'Dual Shield',
     subtitle: 'Verification',
@@ -46,8 +46,8 @@ const cards = [
   {
     id: 4,
     image: '/card4.jpg',
-    badge: 'Secure Vault',
-    badgeIcon: <Lock size={10} />,
+    // badge: 'Secure Vault',
+    // badgeIcon: <Lock size={10} />,
     badgeColor: 'bg-teal-500/30 border-teal-400/40 text-teal-200',
     title: 'Cold Storage',
     subtitle: 'Security',
@@ -59,8 +59,8 @@ const cards = [
   {
     id: 5,
     image: '/card5.jpg',
-    badge: 'Zero Fees',
-    badgeIcon: <TrendingUp size={10} />,
+    // badge: 'Zero Fees',
+    // badgeIcon: <TrendingUp size={10} />,
     badgeColor: 'bg-violet-500/30 border-violet-400/40 text-violet-200',
     title: 'Trade Smarter',
     subtitle: 'Not Harder',
@@ -150,12 +150,7 @@ export default function HeroBanner() {
           {/* Text content */}
           <div className="relative z-10 h-full flex flex-col justify-center px-5 sm:px-8 max-w-[68%] sm:max-w-[55%]">
 
-            <SlideText delay={0.05}>
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold mb-3 ${card.badgeColor}`}>
-                {card.badgeIcon}
-                {card.badge}
-              </span>
-            </SlideText>
+            
 
             <SlideText delay={0.12} className="text-white font-black text-lg sm:text-2xl leading-tight font-display">
               {card.title}

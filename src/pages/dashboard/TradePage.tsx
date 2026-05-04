@@ -310,7 +310,7 @@ export default function TradePage() {
                   {/* You Receive */}
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-bold text-ink-faint uppercase tracking-wider">You Receive</label>
-                    <div className="flex items-center gap-2 sm:gap-3 bg-up-light border border-line rounded-xl px-3.5 sm:px-4 py-3 sm:py-3.5">
+                    <div className="flex items-center gap-2 sm:gap-3 bg-card-alt border border-line rounded-xl px-3.5 sm:px-4 py-3 sm:py-3.5">
                       <p className="flex-1 text-xl sm:text-2xl font-black text-ink font-display truncate">{buyReceiveAmount}</p>
                       <CryptoSelector
                         value={selectedCrypto}

@@ -5,8 +5,8 @@ import {
   Stat, 
   NavLink,
   CryptoWalletBalance,
-
 } from '@/types'
+
 
 // NAVIGATION LINKS
 export const navLinks: NavLink[] = [
@@ -484,3 +484,5 @@ export const MOCK_FIAT_BALANCES: Record<string, number> = {
   XOF: 85000,
   SLL: 500000,
 }
+
+

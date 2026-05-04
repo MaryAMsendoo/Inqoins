@@ -1,5 +1,4 @@
-
-// Landing Page Types 
+// types/index.ts
 
 export interface CryptoPrice {
   id: string
@@ -40,6 +39,7 @@ export interface NavLink {
 export type TradeSide = 'Buy' | 'Sell' | 'Swap'
 export type TradeType = 'buy' | 'sell' | 'swap' | 'deposit' | 'withdrawal'
 export type TransactionStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
+export type TransactionType = 'all' | 'deposit' | 'withdraw' | 'trade' | 'swap'
 export type PaymentMethodType = 'bank_transfer' | 'mobile_money' | 'ussd' | 'card'
 export type KycStatus = 'pending' | 'verified' | 'rejected'
 export type NotificationType = 'trade' | 'security' | 'system' | 'promotion'
@@ -74,24 +74,30 @@ export interface WalletAsset {
   logo: string
 }
 
-// Transactions 
-
+// Transactions - Updated to match your mock data
 export interface Transaction {
   id: string
-  type: TradeType
+  type: TransactionType
   asset: string
   amount: number
   value: number
   currency: string
   fiatSymbol: string
-  rate: number
   status: TransactionStatus
-  paymentMethod: PaymentMethodType
+  date: string
+  time: string
+  txHash?: string
+  from?: string
+  to?: string
+  fee?: number
+  rate?: number
+  createdAt?: string
+  updatedAt?: string
+  fromAsset?: string
+  toAsset?: string
+  paymentMethod?: string
   paymentReference?: string
   bankDetails?: BankDetails
-  fee: number
-  createdAt: string
-  updatedAt: string
 }
 
 // Trade 
@@ -183,7 +189,7 @@ export interface QuickAction {
 // Currency / Crypto Options 
 
 export interface CurrencyOption {
- code: string
+  code: string
   name: string
   symbol: string
   flag: string

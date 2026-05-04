@@ -122,9 +122,9 @@ export const stats: Stat[] = [
 
 // DASHBOARD MOCK DATA
 export const userProfile = {
-  name: 'John Doe',
-  email: 'john.doe@example.com',
-  avatar: 'JD',
+  name: 'Mary Msen',
+  email: 'mary.msen@example.com',
+  avatar: 'MM',
   country: 'Nigeria',
   kycStatus: 'verified',
   accountType: 'Business',

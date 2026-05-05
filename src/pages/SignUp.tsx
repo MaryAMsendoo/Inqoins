@@ -81,7 +81,7 @@ export default function Signup() {
               label="Full name"
               name="fullName"
               type="text"
-              placeholder="John Doe"
+              placeholder="Mary Msen"
               value={formData.fullName}
               onChange={handleChange}
               leftIcon={<User size={16} />}

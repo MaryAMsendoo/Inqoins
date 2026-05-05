@@ -53,10 +53,10 @@ export default function TopBar({ onMenuClick }: TopBarProps) {
             className="flex items-center gap-1 sm:gap-2.5 bg-page border border-line rounded-xl px-2 sm:px-3 py-1.5 cursor-pointer hover:border-line-dark transition-colors"
           >
             <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-brand-light flex items-center justify-center">
-              <span className="text-[10px] sm:text-xs font-black text-brand">JD</span>
+              <span className="text-[10px] sm:text-xs font-black text-brand">MM</span>
             </div>
             <div className="hidden sm:flex flex-col">
-              <span className="text-xs font-bold text-ink leading-tight">John Doe</span>
+              <span className="text-xs font-bold text-ink leading-tight">Mary Msen</span>
               <span className="text-[10px] text-ink-faint leading-tight">Verified</span>
             </div>
             <ChevronDown size={11} className="text-ink-faint sm:text-inherit" />

@@ -112,7 +112,7 @@ export default function OverviewPage() {
       <div className="flex items-center justify-between mb-6 sm:mb-8">
         <div>
           <p className="text-xs sm:text-sm text-ink-muted">Welcome back,</p>
-          <h1 className="font-display text-xl sm:text-2xl font-black text-ink">John Doe 👋</h1>
+          <h1 className="font-display text-xl sm:text-2xl font-black text-ink">Mary Msen 👋</h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 bg-up-light border border-up rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">

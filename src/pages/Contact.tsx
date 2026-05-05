@@ -131,7 +131,7 @@ export default function Contact() {
                 <Input
                   label="Full name"
                   name="name"
-                  placeholder="John Doe"
+                  placeholder="Mary Msen"
                   value={formData.name}
                   onChange={handleChange}
                   required

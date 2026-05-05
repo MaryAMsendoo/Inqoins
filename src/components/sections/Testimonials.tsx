@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom'
 
 const testimonials = [
     {
-        name: 'Sarah Johnson',
+        name: 'Mary Msen',
         location: 'Lagos, Nigeria',
         role: 'Business Owner',
         text: 'Inqoins has transformed how I receive international payments. The rates are fair, and money hits my bank account in minutes. Best platform in Africa!',
@@ -14,7 +14,7 @@ const testimonials = [
         flagCode: 'ng'
     },
     {
-        name: 'Michael Osei',
+        name: 'God win ',
         location: 'Accra, Ghana',
         role: 'Crypto Trader',
         text: 'I\'ve tried multiple exchanges, but Inqoins stands out. Zero fees, instant USDT withdrawals, and their support team is always available 24/7.',
@@ -23,7 +23,7 @@ const testimonials = [
         flagCode: 'gh'
     },
     {
-        name: 'Thabo Molefe',
+        name: 'Jerry Miah',
         location: 'Gaborone, Botswana',
         role: 'Freelancer',
         text: 'Finally a platform that understands African needs. Local currency support and mobile money options make trading so much easier.',

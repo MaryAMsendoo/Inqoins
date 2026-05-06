@@ -466,6 +466,7 @@ export const PAYMENT_INSTRUCTIONS = {
 }
 
 export const MOBILE_MONEY_OPTIONS: Record<string, string[]> = {
+  NGN: ['MTN MoMo', 'Airtel Money', 'Glo Money', '9mobile Pay'],
   GHS: ['MTN MoMo', 'Vodafone Cash', 'AirtelTigo Money'],
   BWP: ['Orange Money', 'Mascom MyZaka'],
   XOF: ['Flooz', 'T-Money', 'Wave'],
@@ -484,5 +485,7 @@ export const MOCK_FIAT_BALANCES: Record<string, number> = {
   XOF: 85000,
   SLL: 500000,
 }
+
+
 
 

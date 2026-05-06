@@ -13,9 +13,12 @@ import {
   AlertCircle,
   Sparkles,
   X,
+  Wallet,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { CRYPTO_OPTIONS, CURRENCY_OPTIONS, MOCK_WALLET, MOCK_FIAT_BALANCES } from '@/data/mock'
+import FiatDepositModal from '@/components/wallet/FiatDepositModal'
+
 
 type ActiveTab = 'deposit' | 'withdraw' | 'transfer'
 type ActiveAsset = 'BTC' | 'USDT'
@@ -58,13 +61,17 @@ export default function WalletPage() {
   const balance = MOCK_WALLET[activeAsset]
   const price = crypto[selectedCurrency.priceKey as keyof typeof crypto] as number
   const fiatValue = balance * price
-  const fiatBalance = MOCK_FIAT_BALANCES[selectedCurrency.code]
+  const initialFiatBalance = MOCK_FIAT_BALANCES[selectedCurrency.code]
 
   const btcPrice = CRYPTO_OPTIONS[0][selectedCurrency.priceKey as keyof typeof CRYPTO_OPTIONS[0]] as number
   const usdtPrice = CRYPTO_OPTIONS[1][selectedCurrency.priceKey as keyof typeof CRYPTO_OPTIONS[1]] as number
-  const totalValue = (MOCK_WALLET.BTC * btcPrice) + (MOCK_WALLET.USDT * usdtPrice) + fiatBalance
+  const totalValue = (MOCK_WALLET.BTC * btcPrice) + (MOCK_WALLET.USDT * usdtPrice) + initialFiatBalance
 
   const depositAddress = depositAddresses[activeAsset]
+
+  // state for fiat deposit modal
+  const [showFiatDepositModal, setShowFiatDepositModal] = useState(false)
+  const [currentFiatBalance, setCurrentFiatBalance] = useState(initialFiatBalance)
 
   const copyAddress = async (text: string) => {
     await navigator.clipboard.writeText(text)
@@ -112,18 +119,24 @@ export default function WalletPage() {
     setModal(null)
   }
 
+  // handler for successful deposit
+  const handleFiatDepositSuccess = (amount: number) => {
+    setCurrentFiatBalance(prev => prev + amount)
+    MOCK_FIAT_BALANCES[selectedCurrency.code] += amount
+  }
+
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto">
 
-      {/* Header - Responsive */}
+      {/* Header */}
       <div className="mb-6 sm:mb-8">
         <h1 className="font-display text-xl sm:text-2xl font-black text-ink">Wallet</h1>
         <p className="text-sm text-ink-muted mt-1">
-          Manage your Bitcoin and USDT balances
+          Manage your Bitcoin, USDT, and fiat balances
         </p>
       </div>
 
-      {/* Portfolio overview - Responsive */}
+      {/* Portfolio overview */}
       <div
         className="rounded-2xl p-4 sm:p-6 mb-6 relative overflow-hidden"
         style={{
@@ -141,8 +154,8 @@ export default function WalletPage() {
             {hideBalance
               ? <p className="font-display text-2xl sm:text-3xl font-black text-white">••••••••</p>
               : <p className="font-display text-2xl sm:text-3xl font-black text-white">
-                  {selectedCurrency.symbol}{totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                </p>
+                {selectedCurrency.symbol}{(totalValue + currentFiatBalance - initialFiatBalance).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              </p>
             }
             <button
               onClick={() => setHideBalance(!hideBalance)}
@@ -152,7 +165,16 @@ export default function WalletPage() {
             </button>
           </div>
 
-          {/* Asset selector tabs - Responsive (wrap on mobile) */}
+          {/* Only Fiat Deposit Button here */}
+          <button
+            onClick={() => setShowFiatDepositModal(true)}
+            className="w-full flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white font-bold text-sm py-3 rounded-xl hover:bg-white/20 transition-colors cursor-pointer mb-6"
+          >
+            <Wallet size={16} />
+            Deposit Funds
+          </button>
+
+          {/* Asset selector tabs */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4 sm:mb-6">
             {CRYPTO_OPTIONS.map((c) => {
               const bal = MOCK_WALLET[c.symbol as ActiveAsset]
@@ -193,7 +215,7 @@ export default function WalletPage() {
             })}
           </div>
 
-          {/* Quick stats - Responsive grid */}
+          {/* Quick stats */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { label: 'Available', value: `${balance} ${activeAsset}` },
@@ -211,7 +233,7 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* Main grid - Responsive (stack on mobile) */}
+      {/* Main grid */}
       <div className="flex flex-col xl:flex-row gap-6">
 
         {/* LEFT — Transfer funds card */}
@@ -232,24 +254,41 @@ export default function WalletPage() {
             </div>
           </div>
 
-          {/* Tabs - Responsive */}
+          {/* Tabs - Renamed to "Deposit Crypto" */}
           <div className="flex gap-2 mt-4 sm:mt-5 mb-4 sm:mb-6">
-            {(['deposit', 'withdraw', 'transfer'] as ActiveTab[]).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => { setActiveTab(tab); setIsSuccess(false) }}
-                className={`flex-1 py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer border-none
-                  ${activeTab === tab
-                    ? 'bg-brand text-white'
-                    : 'bg-page text-ink-muted hover:bg-brand-light hover:text-brand'
-                  }`}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </button>
-            ))}
+            <button
+              onClick={() => { setActiveTab('deposit'); setIsSuccess(false) }}
+              className={`flex-1 text-nowrap py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer border-none
+                ${activeTab === 'deposit'
+                  ? 'bg-brand text-white'
+                  : 'bg-page text-ink-muted hover:bg-brand-light hover:text-brand'
+                }`}
+            >
+              Deposit Crypto
+            </button>
+            <button
+              onClick={() => { setActiveTab('withdraw'); setIsSuccess(false) }}
+              className={`flex-1 py-2 sm:py-2.5 text-nowrap px-2 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer border-none
+                ${activeTab === 'withdraw'
+                  ? 'bg-brand text-white'
+                  : 'bg-page text-ink-muted hover:bg-brand-light hover:text-brand'
+                }`}
+            >
+              Withdraw
+            </button>
+            <button
+              onClick={() => { setActiveTab('transfer'); setIsSuccess(false) }}
+              className={`flex-1 py-2 sm:py-2.5 text-nowrap px-2 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer border-none
+                ${activeTab === 'transfer'
+                  ? 'bg-brand text-white'
+                  : 'bg-page text-ink-muted hover:bg-brand-light hover:text-brand'
+                }`}
+            >
+              Transfer
+            </button>
           </div>
 
-          {/* DEPOSIT TAB */}
+          {/* DEPOSIT CRYPTO TAB - Original content */}
           {activeTab === 'deposit' && (
             <div className="flex flex-col gap-3 sm:gap-4">
               <div className="bg-page border border-line rounded-xl p-3 sm:p-4">
@@ -305,7 +344,7 @@ export default function WalletPage() {
             </div>
           )}
 
-          {/* ── WITHDRAW TAB ── */}
+          {/* WITHDRAW TAB - Original content */}
           {activeTab === 'withdraw' && (
             <div className="flex flex-col gap-3 sm:gap-4">
               {isSuccess ? (
@@ -396,7 +435,7 @@ export default function WalletPage() {
             </div>
           )}
 
-          {/* ── TRANSFER TAB ── */}
+          {/* TRANSFER TAB - Original content */}
           {activeTab === 'transfer' && (
             <div className="flex flex-col gap-3 sm:gap-4">
               {isSuccess ? (
@@ -561,7 +600,7 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* ── WITHDRAW CONFIRMATION MODAL ── */}
+      {/* WITHDRAW CONFIRMATION MODAL */}
       {modal === 'withdrawConfirm' && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -591,11 +630,13 @@ export default function WalletPage() {
                 {[
                   { label: 'Asset', value: activeAsset },
                   { label: 'Amount', value: `${withdrawAmount} ${activeAsset}` },
-                  { label: 'Destination Address', value: `${withdrawAddress.slice(0, 16)}...${withdrawAddress.slice(-8)}`},
-                  { label: 'Network Fee', value: activeAsset === 'BTC' ? '~0.0001 BTC' : '~1 USDT'},
-                  { label: 'You Will Receive', value: activeAsset === 'BTC' 
+                  { label: 'Destination Address', value: `${withdrawAddress.slice(0, 16)}...${withdrawAddress.slice(-8)}` },
+                  { label: 'Network Fee', value: activeAsset === 'BTC' ? '~0.0001 BTC' : '~1 USDT' },
+                  {
+                    label: 'You Will Receive', value: activeAsset === 'BTC'
                       ? `${(parseFloat(withdrawAmount) - 0.0001).toFixed(8)} ${activeAsset}`
-                      : `${(parseFloat(withdrawAmount) - 1).toFixed(2)} ${activeAsset}` },
+                      : `${(parseFloat(withdrawAmount) - 1).toFixed(2)} ${activeAsset}`
+                  },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center justify-between px-4 py-2.5">
                     <div className="flex items-center gap-2">
@@ -633,7 +674,7 @@ export default function WalletPage() {
         </div>
       )}
 
-      {/* ── TRANSFER CONFIRMATION MODAL ── */}
+      {/* TRANSFER CONFIRMATION MODAL */}
       {modal === 'transferConfirm' && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -702,6 +743,15 @@ export default function WalletPage() {
         </div>
       )}
 
+      {/* Fiat Deposit Modal */}
+      {showFiatDepositModal && (
+        <FiatDepositModal
+          isOpen={showFiatDepositModal}
+          onClose={() => setShowFiatDepositModal(false)}
+          selectedCurrency={selectedCurrency}
+          onDepositSuccess={handleFiatDepositSuccess}
+        />
+      )}
     </div>
   )
 }

@@ -24,11 +24,15 @@ import {
   Plus,
   Trash2,
   X,
+  Settings,
+  Languages,
+  Clock,
+  AlertTriangle,
 } from 'lucide-react'
 import { userProfile } from '@/data/mock'
 import { toast } from '@/lib/toast'
 
-type SettingsTab = 'profile' | 'security' | 'notifications' | 'api' | 'payment-methods'
+type SettingsTab = 'account' | 'profile' | 'security' | 'notifications' | 'api' | 'payment-methods'
 
 // Helper function to generate mock API key
 const generateMockAPIKey = (permissions: string[]): string => {
@@ -42,11 +46,23 @@ const generateMockAPIKey = (permissions: string[]): string => {
 }
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
+  const [activeTab, setActiveTab] = useState<SettingsTab>('account')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  // Account settings state
+  const [accountData, setAccountData] = useState({
+    accountType: 'individual',
+    language: 'en',
+    timezone: 'Africa/Lagos',
+    currency: 'NGN',
+    theme: 'system',
+    emailNotifications: true,
+    twoFactorRequired: false,
+  })
 
   // Profile settings state
   const [profileData, setProfileData] = useState({
@@ -131,6 +147,14 @@ export default function SettingsPage() {
   const [newKeyPermissions, setNewKeyPermissions] = useState<string[]>(['read'])
   const [generatedKey, setGeneratedKey] = useState<string | null>(null)
 
+  const handleAccountUpdate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    toast.success('Account settings updated successfully!')
+    setIsLoading(false)
+  }
+
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
@@ -172,6 +196,14 @@ export default function SettingsPage() {
     }
   }
 
+  const handleDeleteAccount = async () => {
+    setIsLoading(true)
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    toast.error('Account deletion request submitted. We will contact you shortly.')
+    setShowDeleteConfirm(false)
+    setIsLoading(false)
+  }
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
     toast.success('Copied to clipboard!')
@@ -207,7 +239,6 @@ export default function SettingsPage() {
     
     toast.success('API key created! Copy it now - it won\'t be shown again.')
     
-    // Auto-hide the generated key after 15 seconds
     setTimeout(() => setGeneratedKey(null), 15000)
   }
 
@@ -244,6 +275,7 @@ export default function SettingsPage() {
   }
 
   const tabConfig = [
+    { id: 'account' as SettingsTab, label: 'Account', icon: Settings },
     { id: 'profile' as SettingsTab, label: 'Profile', icon: User },
     { id: 'security' as SettingsTab, label: 'Security', icon: Lock },
     { id: 'notifications' as SettingsTab, label: 'Notifications', icon: Bell },
@@ -295,6 +327,60 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-card rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+            <div className="border-b border-line px-6 py-4 flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-ink text-lg">Delete Account</h3>
+                <p className="text-xs text-ink-muted">This action cannot be undone</p>
+              </div>
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                className="w-8 h-8 rounded-lg border border-line flex items-center justify-center text-ink-muted hover:border-line-dark"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-6">
+              <div className="bg-down-light border border-down/20 rounded-xl p-4 mb-4">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle size={14} className="text-down shrink-0 mt-0.5" />
+                  <p className="text-xs text-ink-muted">
+                    Deleting your account will permanently remove all your data, including:
+                  </p>
+                </div>
+                <ul className="mt-2 space-y-1 text-xs text-ink-muted list-disc list-inside">
+                  <li>All transaction history</li>
+                  <li>Wallet balances (if any)</li>
+                  <li>API keys and settings</li>
+                  <li>Personal information</li>
+                </ul>
+              </div>
+              <p className="text-xs text-ink-muted mb-4">
+                Please contact support if you have any pending withdrawals or issues before proceeding.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="flex-1 py-2.5 rounded-xl border border-line text-sm font-semibold text-ink-muted hover:border-line-dark transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={isLoading}
+                  className="flex-1 py-2.5 rounded-xl bg-down hover:bg-down/80 text-white text-sm font-bold transition-colors"
+                >
+                  {isLoading ? 'Processing...' : 'Delete Account'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <h1 className="font-display text-xl sm:text-2xl font-black text-ink">Settings</h1>
@@ -336,7 +422,151 @@ export default function SettingsPage() {
         {/* Main Content Area */}
         <div className="flex-1">
 
-          {/* PROFILE SETTINGS */}
+          {/* ACCOUNT SETTINGS - New Tab */}
+          {activeTab === 'account' && (
+            <div className="bg-card border border-line rounded-2xl overflow-hidden">
+              <div className="border-b border-line px-6 py-4">
+                <h2 className="text-lg font-bold text-ink">Account Settings</h2>
+                <p className="text-xs text-ink-muted">Manage your account preferences</p>
+              </div>
+
+              <form onSubmit={handleAccountUpdate} className="p-6 space-y-5">
+                {/* Account Type */}
+                <div>
+                  <label className="text-xs font-bold text-ink-faint uppercase tracking-wider block mb-1.5">
+                    Account Type
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { id: 'individual', label: 'Individual', description: 'Personal trading account' },
+                      { id: 'business', label: 'Business', description: 'Corporate or business account' },
+                    ].map((type) => (
+                      <button
+                        key={type.id}
+                        type="button"
+                        onClick={() => setAccountData(prev => ({ ...prev, accountType: type.id }))}
+                        className={`p-3 rounded-xl border text-left transition-all
+                          ${accountData.accountType === type.id
+                            ? 'border-brand bg-brand-light'
+                            : 'border-line bg-card hover:border-brand'
+                          }`}
+                      >
+                        <p className="text-sm font-semibold text-ink">{type.label}</p>
+                        <p className="text-xs text-ink-muted mt-0.5">{type.description}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Language Preference */}
+                <div>
+                  <label className="text-xs font-bold text-ink-faint uppercase tracking-wider block mb-1.5">
+                    Language
+                  </label>
+                  <div className="relative">
+                    <Languages size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+                    <select
+                      value={accountData.language}
+                      onChange={(e) => setAccountData(prev => ({ ...prev, language: e.target.value }))}
+                      className="w-full bg-card-alt border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink outline-none focus:border-brand transition-colors appearance-none"
+                    >
+                      <option value="en">English</option>
+                      <option value="fr">Français (Coming Soon)</option>
+                      <option value="pt">Português (Coming Soon)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Timezone */}
+                <div>
+                  <label className="text-xs font-bold text-ink-faint uppercase tracking-wider block mb-1.5">
+                    Timezone
+                  </label>
+                  <div className="relative">
+                    <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+                    <select
+                      value={accountData.timezone}
+                      onChange={(e) => setAccountData(prev => ({ ...prev, timezone: e.target.value }))}
+                      className="w-full bg-card-alt border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink outline-none focus:border-brand transition-colors appearance-none"
+                    >
+                      <option value="Africa/Lagos">West Africa Time (WAT) - Lagos</option>
+                      <option value="Africa/Accra">Greenwich Mean Time (GMT) - Accra</option>
+                      <option value="Africa/Johannesburg">South Africa Standard Time - Johannesburg</option>
+                      <option value="Africa/Nairobi">East Africa Time (EAT) - Nairobi</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Preferred Currency */}
+                <div>
+                  <label className="text-xs font-bold text-ink-faint uppercase tracking-wider block mb-1.5">
+                    Preferred Currency
+                  </label>
+                  <div className="relative">
+                    <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+                    <select
+                      value={accountData.currency}
+                      onChange={(e) => setAccountData(prev => ({ ...prev, currency: e.target.value }))}
+                      className="w-full bg-card-alt border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink outline-none focus:border-brand transition-colors appearance-none"
+                    >
+                      <option value="NGN">Nigerian Naira (₦)</option>
+                      <option value="GHS">Ghana Cedi (GH₵)</option>
+                      <option value="BWP">Botswana Pula (P)</option>
+                      <option value="USD">US Dollar ($)</option>
+                    </select>
+                  </div>
+                </div>                
+
+                {/* Account Status */}
+                <div className="bg-card-alt border border-line rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <p className="text-sm font-semibold text-ink">Account Status</p>
+                      <p className="text-xs text-ink-muted">Your account verification level</p>
+                    </div>
+                    <span className="text-xs font-bold text-up bg-up-light px-2 py-1 rounded-full">
+                      Level 2 Verified
+                    </span>
+                  </div>
+                  <div className="w-full bg-line rounded-full h-1.5 mb-2">
+                    <div className="bg-up rounded-full h-1.5 w-2/3" />
+                  </div>
+                  <p className="text-xs text-ink-muted">
+                    Upgrade to Level 3 for higher limits and additional features
+                  </p>
+                </div>
+
+                {/* Danger Zone */}
+                <div className="border border-down/30 rounded-xl p-4 bg-down-light/20">
+                  <div className="flex items-center gap-2 mb-3">
+                    <AlertTriangle size={16} className="text-down" />
+                    <p className="text-sm font-bold text-down">Danger Zone</p>
+                  </div>
+                  <p className="text-xs text-ink-muted mb-3">
+                    Once you delete your account, there is no going back. Please be certain.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="text-sm font-semibold text-down hover:text-down/80 transition-colors"
+                  >
+                    Delete Account →
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl transition-colors"
+                >
+                  <Save size={16} />
+                  {isLoading ? 'Saving...' : 'Save Account Settings'}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* PROFILE SETTINGS - Existing */}
           {activeTab === 'profile' && (
             <div className="bg-card border border-line rounded-2xl overflow-hidden">
               <div className="border-b border-line px-6 py-4">
@@ -480,7 +710,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* SECURITY SETTINGS */}
+          {/* SECURITY SETTINGS - Existing */}
           {activeTab === 'security' && (
             <div className="space-y-6">
               {/* Change Password */}
@@ -707,7 +937,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* NOTIFICATION SETTINGS */}
+          {/* NOTIFICATION SETTINGS - Existing */}
           {activeTab === 'notifications' && (
             <div className="bg-card border border-line rounded-2xl overflow-hidden">
               <div className="border-b border-line px-6 py-4">
@@ -818,7 +1048,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* API KEYS - Fully Functional Mock */}
+          {/* API KEYS - Existing */}
           {activeTab === 'api' && (
             <div className="space-y-6">
 
@@ -1008,7 +1238,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* PAYMENT METHODS */}
+          {/* PAYMENT METHODS - Existing */}
           {activeTab === 'payment-methods' && (
             <div className="bg-card border border-line rounded-2xl overflow-hidden">
               <div className="border-b border-line px-6 py-4 flex items-center justify-between flex-wrap gap-3">

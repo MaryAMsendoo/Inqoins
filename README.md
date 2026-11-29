@@ -4,6 +4,10 @@ A crypto exchange frontend for African markets. Users can buy, sell and swap **B
 
 **Live demo:** https://inqoins.vercel.app
 
+![Inqoins landing page](docs/screenshots/inqoins.png)
+
+![Inqoins trading dashboard](docs/screenshots/inqoins-dashboard.png)
+
 > This is a frontend prototype. Prices, wallets and transactions come from mock data (`src/data/mock.ts`), so the full user journey can be reviewed before a backend is connected.
 
 ## Features

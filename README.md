@@ -2,6 +2,8 @@
 
 A crypto exchange frontend for African markets. Users can buy, sell and swap **Bitcoin, Ethereum, USDT and BNB** for local currencies such as the Nigerian Naira, Ghana Cedi, CFA Franc, Botswana Pula and Sierra Leonean Leone, and pay by bank transfer, mobile money or card.
 
+**Live demo:** https://inqoins.vercel.app
+
 > This is a frontend prototype. Prices, wallets and transactions come from mock data (`src/data/mock.ts`), so the full user journey can be reviewed before a backend is connected.
 
 ## Features

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Phone, Clock, Send, ArrowRight } from 'lucide-react'
-import Button from '@/components/ui/Button'
+import Button from '@/components/ui/button'
 import Input from '@/components/ui/Input'
 import { toast } from '@/lib/toast'
 import { NavLink } from 'react-router-dom'
